@@ -1,6 +1,6 @@
 module github.com/legiosai/comandle
 
-go 1.27.2
+go 1.27.4
 
 require golang.org/x/term v0.47.0
 

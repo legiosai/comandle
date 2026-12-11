@@ -501,17 +501,36 @@ kbd { border-radius: 4px; border-bottom-width: 1px; }
 .key[data-m="0"] { background: transparent; color: var(--faint); box-shadow: none; opacity: .5; }
 .kb-row.digits .key { box-shadow: inset 0 0 0 1px var(--line); }
 @media (min-width: 960px) and (min-height: 600px) {
-  .side { align-self: start; padding-top: 0; gap: 28px; width: 100%; }
+  .side { align-self: center; padding-top: 0; gap: 28px; width: 100%; }
   .clues { max-width: 440px; width: 100%; }
   .clues ol { gap: 0; border-top: 1px solid var(--line); }
   .clues li { grid-template-columns: 84px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
   .clues li > span { font: 500 12.5px/1.5 var(--mono); color: var(--muted); }
 }
 
-/* the start of a round: the clues still to come wait in their rows, and below them who played */
+/* the list beside the board: the colors, the clues (the ones to come wait in their rows) and who played */
 .clues li.locked > span, .clues li.locked p { color: var(--faint); }
-.start-crowd { margin: 0; width: 100%; max-width: 440px; font: 400 13px/1.6 var(--mono); color: var(--muted); }
-.start-crowd i { font-style: normal; margin: 0 8px; color: var(--faint); }
-.start-crowd .linkish { font: inherit; }
-.is-done .start-crowd { display: none; }
-@media (max-width: 959px), (max-height: 599px) { .start-crowd { display: none; } }
+.clues li.row-legend p { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); }
+.clues li.row-legend p span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.clues li.row-crowd p { color: var(--muted); }
+.side.tight .row-crowd, .side.tighter .row-legend { display: none; }
+@media (min-width: 960px) and (min-height: 600px) {
+  .side.tightest { gap: 14px; }
+  .side.tightest .cow-art { --cow-fs: 12px; }
+  .side.tightest .clues li { padding: 8px 0; font-size: 14px; line-height: 1.45; }
+}
+.clues li.row-crowd p i { font-style: normal; margin: 0 8px; color: var(--faint); }
+.clues li.row-crowd .linkish { font: inherit; }
+
+/* order (11/12/2026): one left edge, one list, and the two columns centered on the same line */
+@media (min-width: 960px) and (min-height: 600px) {
+  .app {
+    grid-template-areas: "top top" "side ." "side meta" "side play" "side assist" "side kb" "side ." "foot foot";
+    grid-template-rows: auto minmax(0, 1fr) auto minmax(0, var(--play-max, 446px)) auto auto minmax(0, 1fr) auto;
+  }
+  .side { padding-left: 0; }
+  .cow { margin-left: 0; }
+  .legend-line { display: none; }
+}
+.book { border-radius: 8px; }
+.book-cta { border-radius: 6px; }

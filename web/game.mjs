@@ -114,26 +114,37 @@ function renderMeta() {
 }
 // When each clue shows, as logic.mjs cluesVisible decides it.
 const CLUE_AT = ["después de 2 intentos fallidos", "después de 4", "después de 5"];
-// Desktop lists the clues beside the board; on phones vt says them (see clueLine).
-// The clues still to come wait in their rows, so the column is not empty at the start.
+// Desktop has one list beside the board, a name and a value per row: what the colors mean,
+// the three clues (the ones still to come wait in their rows) and, on the daily, who played.
+// On phones vt says the clues (see clueLine) and the list is not shown.
 function renderClues(animate) {
   const n = cluesVisible(S.guesses, S.answer.id), box = $("clues");
-  const had = box.querySelectorAll("li:not(.locked)").length;
-  if (!n && S.done) { box.innerHTML = ""; return; }
-  box.innerHTML = "<ol>" + S.answer.clues.slice(0, S.done ? n : 3).map((c, i) => i < n
-    ? `<li${animate && n > had && i === n - 1 ? ' class="new"' : ""}><span>pista ${i + 1}/3</span><p>${esc(c)}</p></li>`
-    : `<li class="locked"><span>pista ${i + 1}/3</span><p>${CLUE_AT[i]}</p></li>`).join("") + "</ol>";
+  const had = box.querySelectorAll("li.clue:not(.locked)").length;
+  if (S.done) { box.innerHTML = ""; return; }
+  const legend = `<li class="row-legend"><span>colores</span><p><span><i class="sq m2"></i>en su lugar</span><span><i class="sq m1"></i>en otro lugar</span><span><i class="sq m0"></i>no está</span></p></li>`;
+  const clues = S.answer.clues.slice(0, 3).map((c, i) => i < n
+    ? `<li class="clue${animate && n > had && i === n - 1 ? " new" : ""}"><span>pista ${i + 1}/3</span><p>${esc(c)}</p></li>`
+    : `<li class="clue locked"><span>pista ${i + 1}/3</span><p>${CLUE_AT[i]}</p></li>`).join("");
+  const d = S.mode === "daily" ? feed?.data : null;
+  const crowd = d ? `<li class="row-crowd"><span>hoy</span><p>${d.today.played ? esc(games(d.today.played)) : "todavía no terminó nadie"}<i>·</i>ayer ${esc(formatCount(d.yesterday.played))}<i>·</i><button class="linkish" type="button" id="start-ranking">ver el ranking</button></p></li>` : "";
+  box.innerHTML = `<ol>${legend}${clues}${crowd}</ol>`;
+  $("start-ranking")?.addEventListener("click", () => open("stats", "ranking"));
+  fitSide();
 }
-// Before the daily ends: how many finished it today and yesterday, and the way to the ranking.
-function renderStart() {
-  const box = $("start-crowd"); if (!box) return;
-  const d = feed?.data;
-  box.hidden = !(S.mode === "daily" && !S.done && d);
-  if (box.hidden) return;
-  const n = d.today.played;
-  box.innerHTML = `${n ? `hoy: ${esc(games(n))}` : "hoy todavía no terminó nadie"}<i>·</i>ayer: ${esc(formatCount(d.yesterday.played))}<i>·</i><button class="linkish" type="button" id="start-ranking">ver el ranking</button>`;
-  $("start-ranking").addEventListener("click", () => open("stats", "ranking"));
+// A short window has no room for the whole list: who played goes first, then the colors,
+// and last vt and the rows get smaller. The clues always stay.
+function fitSide() {
+  const side = $("side"); side.classList.remove("tight", "tighter", "tightest");
+  if (!desktop() || S.done) return;
+  const top = document.querySelector(".top").getBoundingClientRect().bottom;
+  const foot = document.querySelector(".foot").getBoundingClientRect();
+  const bottom = foot.height ? foot.top : innerHeight;
+  const fits = () => { const r = side.getBoundingClientRect(); return r.top >= top + 6 && r.bottom <= bottom - 6; };
+  if (fits()) return;
+  for (const step of ["tight", "tighter", "tightest"]) { side.classList.add(step); if (fits()) return; }
 }
+// The numbers of the day arrive after the page: the list gets its last row then.
+function renderStart() { if (S.answer && !S.done) renderClues(false); }
 const shownClues = () => cluesVisible(S.guesses, S.answer.id);
 // phones have no room for a clue box: the newest clue is vt's resting line
 const clueInBubble = () => !desktop();
@@ -267,8 +278,12 @@ function fit() {
   const n = S.answer.id.length, gap = 6, play = $("play");
   let h;
   if (desktop()) {
-    const cs = getComputedStyle(play);
-    h = play.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // The board's row is as tall as the widest board that fits, no more: what is left goes
+    // above and below the column, so the board and its keyboard sit together in the middle.
+    const cs = getComputedStyle(play), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const widest = Math.floor(Math.min((play.clientWidth - (n - 1) * gap) / n, 66));
+    $("app").style.setProperty("--play-max", `${6 * widest + 5 * gap + padY}px`);
+    h = play.clientHeight - padY;
   } else {
     const st = $("stage"), cs = getComputedStyle(st);
     h = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - $("side").offsetHeight - (parseFloat(cs.rowGap) || 0);
@@ -277,6 +292,7 @@ function fit() {
   const max = desktop() ? 66 : innerWidth >= 600 ? 72 : 64;
   const t = Math.floor(Math.min((w - (n - 1) * gap) / n, (h - 5 * gap) / 6, max));
   b.style.setProperty("--t", `${Math.max(22, t)}px`);
+  fitSide();
 }
 function showLine(m, { type = true } = {}) {
   cow.view = m; clearInterval(cow.typer);

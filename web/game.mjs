@@ -839,16 +839,20 @@ function wire() {
     if (openSheet || e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement?.tagName;
     if (tag === "SELECT" || tag === "INPUT") return;
+    const a = document.activeElement;
+    const onControl = a && a !== document.body && !a.closest(".kb") && (a.tagName === "BUTTON" || a.tagName === "A");
     if (e.key === "Enter") {
-      const a = document.activeElement;
-      if (a && a !== document.body && !a.closest(".kb") && (a.tagName === "BUTTON" || a.tagName === "A")) return;
+      // A typed word wins: closing a panel gives the focus back to its button, and Enter
+      // on that button used to open the panel again instead of sending the word.
+      if (onControl && !(S.answer && !S.done && S.current)) return;
+      if (onControl) a.blur();
       e.preventDefault(); press("enter"); return;
     }
     if (e.key === "Backspace") { e.preventDefault(); press("back"); return; }
     if (e.key === "Tab" && S.answer && !S.done && S.current) { e.preventDefault(); complete(); return; }
     if (e.key === "?") { open("help"); return; }
     const k = e.key.toLowerCase();
-    if (k.length === 1 && KEYS.has(k)) press(k);
+    if (k.length === 1 && KEYS.has(k)) { if (onControl) a.blur(); press(k); }
   });
 }
 

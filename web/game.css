@@ -1,16 +1,15 @@
 /* comandle: the game page (index.html, game.mjs). sala.html keeps style.css. */
 @font-face {
-  font-family: "Martian Mono";
-  src: url("fonts/martian-mono-latin.woff2") format("woff2");
-  font-weight: 100 800;
-  font-stretch: 75% 112.5%;
+  font-family: "Geist";
+  src: url("fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Manrope";
-  src: url("fonts/manrope-latin.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: "Geist Mono";
+  src: url("fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -21,25 +20,25 @@
    it fills whatever room is left and never runs under anything. */
 :root {
   color-scheme: dark;
-  --bg: #131419;
-  --surface: #1b1c23;
-  --raise: #24262f;
-  --line: #2d2f3b;
-  --line-strong: #4b4e61;
-  --fg: #ecedf3;
-  --muted: #8c8fa5;
-  --faint: #5c5f73;
-  --correct: #1f9a66;
-  --red: #f0645f;
-  --present: #b8841a;
-  --absent: #393b49;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --raise: #111111;
+  --line: #262626;
+  --line-strong: #3d3d3d;
+  --fg: #ffffff;
+  --muted: #a1a1a1;
+  --faint: #8f8f8f;
+  --correct: #23874a;
+  --red: #ff6166;
+  --present: #a86a00;
+  --absent: #2a2a2a;
   --on-mark: #ffffff;
-  --accent: #b59cff;
-  --on-accent: #171320;
-  --key: #262831;
-  --key-fg: #e4e5ee;
-  --scrim: rgb(5 6 10 / .62);
-  --shadow: 0 18px 50px rgb(0 0 0 / .5);
+  --accent: #ffffff;
+  --on-accent: #000000;
+  --key: #1a1a1a;
+  --key-fg: #ededed;
+  --scrim: rgb(0 0 0 / .72);
+  --shadow: none;
   /* the book block keeps the cover's own palette in both themes */
   --paper: #f3ebdb;
   --ink: #1b2940;
@@ -47,8 +46,8 @@
   --rule: #e05a33;
   --sea: #23787c;
   --ink-hover: #26385a;
-  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
   --gutter-l: max(16px, env(safe-area-inset-left, 0px));
   --gutter-r: max(16px, env(safe-area-inset-right, 0px));
@@ -56,18 +55,18 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --bg: #f4f4f7; --surface: #ffffff; --raise: #eeeef3; --line: #dcdde6; --line-strong: #a4a7ba;
-    --fg: #15161d; --muted: #61647c; --faint: #9b9eb1; --absent: #7b7e90; --accent: #6a4bd3;
-    --on-accent: #ffffff; --key: #e2e3ea; --key-fg: #1b1c24; --scrim: rgb(20 22 30 / .35);
-    --shadow: 0 18px 50px rgb(20 22 40 / .16); --red: #c9352f;
+    --bg: #ffffff; --surface: #fafafa; --raise: #f5f5f5; --line: #e5e5e5; --line-strong: #c9c9c9;
+    --fg: #000000; --muted: #4d4d4d; --faint: #666666; --correct: #297a3a; --present: #a35200; --absent: #8a8a8a;
+    --accent: #000000; --on-accent: #ffffff; --key: #efefef; --key-fg: #000000; --scrim: rgb(0 0 0 / .32);
+    --shadow: none; --red: #cb2a2f;
   }
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f4f7; --surface: #ffffff; --raise: #eeeef3; --line: #dcdde6; --line-strong: #a4a7ba;
-  --fg: #15161d; --muted: #61647c; --faint: #9b9eb1; --absent: #7b7e90; --accent: #6a4bd3;
-  --on-accent: #ffffff; --key: #e2e3ea; --key-fg: #1b1c24; --scrim: rgb(20 22 30 / .35);
-  --shadow: 0 18px 50px rgb(20 22 40 / .16); --red: #c9352f;
+  --bg: #ffffff; --surface: #fafafa; --raise: #f5f5f5; --line: #e5e5e5; --line-strong: #c9c9c9;
+  --fg: #000000; --muted: #4d4d4d; --faint: #666666; --correct: #297a3a; --present: #a35200; --absent: #8a8a8a;
+  --accent: #000000; --on-accent: #ffffff; --key: #efefef; --key-fg: #000000; --scrim: rgb(0 0 0 / .32);
+  --shadow: none; --red: #cb2a2f;
 }
 
 /* ---------- reset ---------- */
@@ -452,4 +451,59 @@ kbd { font: 600 10.5px/1 var(--mono); color: var(--muted); border: 1px solid var
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
+}
+
+/* ---------- VT Taste (11/12/2026) ----------
+   Black, Geist, lines instead of filled slabs, small corners. The enter key is the ink on the page.
+   The tile colors keep their meaning, in deeper tones so a white letter reads on them. */
+body { font: 15px/1.55 var(--sans); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 4px; }
+
+/* the name is a command, so it stays in mono; the caret is ink, not a state color */
+.word { font: 600 17px/1 var(--mono); letter-spacing: -.03em; }
+.caret { background: var(--fg); }
+.brand img { border-radius: 4px; }
+.icon { border-radius: 6px; }
+
+/* small corners everywhere */
+.tile { border-width: 1px; border-radius: 6px; font-family: var(--mono); font-weight: 600; transition: border-color .15s; }
+.tile.cursor::after { background: var(--fg); }
+.key { border-radius: 6px; font-family: var(--mono); font-weight: 500; transition: background .15s, color .15s; }
+.key.wide { font: 600 12px/1 var(--mono); letter-spacing: .01em; }
+.key.enter { background: var(--accent); color: var(--on-accent); }
+.sug { border-radius: 6px; }
+.sug.first { border-color: var(--line-strong); }
+kbd { border-radius: 4px; border-bottom-width: 1px; }
+.sq { border-radius: 2px; }
+.clues li > span { color: var(--muted); letter-spacing: 0; }
+.mode, .linkish, .lab, .rules a { color: var(--fg); }
+.toast { border-radius: 6px; font-family: var(--sans); }
+
+/* sheets and the end of the round: lines, small corners, no shadow */
+.sheet { border-radius: 10px 10px 0 0; border: 1px solid var(--line); }
+@media (min-width: 700px) { .sheet { border-radius: 8px; } }
+.sheet-head h2 { font: 600 19px/1.2 var(--sans); letter-spacing: -.02em; }
+.verdict h2 { font: 600 26px/1.15 var(--sans); letter-spacing: -.03em; }
+.btn { border-radius: 6px; font: 500 14.5px/1 var(--sans); }
+.man { border-radius: 8px; }
+.cmdline { border-radius: 6px; }
+.seg, .mine, .filter select, .share-fallback { border-radius: 6px; }
+.seg button { border-radius: 4px; font-weight: 500; }
+.seg button[aria-pressed="true"] { box-shadow: none; }
+.you-tag, #toggle-sound b { border-radius: 4px; }
+.man-head { border-bottom-style: solid; }
+.foot { font-family: var(--sans); }
+
+/* keys drawn as a line; on a computer the clues are rows with a line between each */
+.key { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.key:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.key.enter { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.key[data-m="0"] { background: transparent; color: var(--faint); box-shadow: none; opacity: .5; }
+.kb-row.digits .key { box-shadow: inset 0 0 0 1px var(--line); }
+@media (min-width: 960px) and (min-height: 600px) {
+  .side { align-self: start; padding-top: 0; gap: 28px; width: 100%; }
+  .clues { max-width: 440px; width: 100%; }
+  .clues ol { gap: 0; border-top: 1px solid var(--line); }
+  .clues li { grid-template-columns: 84px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .clues li > span { font: 500 12.5px/1.5 var(--mono); color: var(--muted); }
 }

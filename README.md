@@ -34,7 +34,7 @@ comandle #1 4/6
 
 ## En la web
 
-![La web: tablero, teclado y vt, el pingüino, citando a Ken Thompson](docs/web.png)
+![La web: vt, el pingüino, con la lista de colores, pistas y partidas del día, al lado del tablero y el teclado](docs/web.png)
 
 vt, el pingüino, comenta la ronda como lo haría `cowsay`: cambia los ojos cuando
 vas mal, festeja con `exit 0` y muere con un `segmentation fault`. En el celular

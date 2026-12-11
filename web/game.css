@@ -507,3 +507,11 @@ kbd { border-radius: 4px; border-bottom-width: 1px; }
   .clues li { grid-template-columns: 84px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
   .clues li > span { font: 500 12.5px/1.5 var(--mono); color: var(--muted); }
 }
+
+/* the start of a round: the clues still to come wait in their rows, and below them who played */
+.clues li.locked > span, .clues li.locked p { color: var(--faint); }
+.start-crowd { margin: 0; width: 100%; max-width: 440px; font: 400 13px/1.6 var(--mono); color: var(--muted); }
+.start-crowd i { font-style: normal; margin: 0 8px; color: var(--faint); }
+.start-crowd .linkish { font: inherit; }
+.is-done .start-crowd { display: none; }
+@media (max-width: 959px), (max-height: 599px) { .start-crowd { display: none; } }

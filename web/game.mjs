@@ -112,12 +112,27 @@ function renderMeta() {
   $("back-daily")?.addEventListener("click", loadDailyAndRender);
   document.title = S.mode === "room" ? `comandle · sala ${S.room}` : "comandle";
 }
+// When each clue shows, as logic.mjs cluesVisible decides it.
+const CLUE_AT = ["después de 2 intentos fallidos", "después de 4", "después de 5"];
 // Desktop lists the clues beside the board; on phones vt says them (see clueLine).
+// The clues still to come wait in their rows, so the column is not empty at the start.
 function renderClues(animate) {
   const n = cluesVisible(S.guesses, S.answer.id), box = $("clues");
-  const had = box.querySelectorAll("li").length;
-  if (!n) { box.innerHTML = ""; return; }
-  box.innerHTML = "<ol>" + S.answer.clues.slice(0, n).map((c, i) => `<li${animate && n > had && i === n - 1 ? ' class="new"' : ""}><span>pista ${i + 1}/3</span><p>${esc(c)}</p></li>`).join("") + "</ol>";
+  const had = box.querySelectorAll("li:not(.locked)").length;
+  if (!n && S.done) { box.innerHTML = ""; return; }
+  box.innerHTML = "<ol>" + S.answer.clues.slice(0, S.done ? n : 3).map((c, i) => i < n
+    ? `<li${animate && n > had && i === n - 1 ? ' class="new"' : ""}><span>pista ${i + 1}/3</span><p>${esc(c)}</p></li>`
+    : `<li class="locked"><span>pista ${i + 1}/3</span><p>${CLUE_AT[i]}</p></li>`).join("") + "</ol>";
+}
+// Before the daily ends: how many finished it today and yesterday, and the way to the ranking.
+function renderStart() {
+  const box = $("start-crowd"); if (!box) return;
+  const d = feed?.data;
+  box.hidden = !(S.mode === "daily" && !S.done && d);
+  if (box.hidden) return;
+  const n = d.today.played;
+  box.innerHTML = `${n ? `hoy: ${esc(games(n))}` : "hoy todavía no terminó nadie"}<i>·</i>ayer: ${esc(formatCount(d.yesterday.played))}<i>·</i><button class="linkish" type="button" id="start-ranking">ver el ranking</button>`;
+  $("start-ranking").addEventListener("click", () => open("stats", "ranking"));
 }
 const shownClues = () => cluesVisible(S.guesses, S.answer.id);
 // phones have no room for a clue box: the newest clue is vt's resting line
@@ -348,7 +363,7 @@ function scheduleBlink() {
   }, 3200 + Math.random() * 5200);
 }
 function renderTalk() {
-  $("legend").hidden = S.done || S.guesses.length > 0 || store.get(KEY.seen, false) === true;
+  $("legend").hidden = S.done || S.guesses.length > 0;
   say(restingLine(), { speak: false, type: false });
 }
 
@@ -583,7 +598,7 @@ function resetRound() {
   buildBoard();
 }
 function renderAll() {
-  renderMeta(); paintBoard(); paintKeyboard(); renderClues(false); renderAssist(); renderTalk(); settleCow(); fit();
+  renderMeta(); paintBoard(); paintKeyboard(); renderClues(false); renderStart(); renderAssist(); renderTalk(); settleCow(); fit();
 }
 const fits = (g) => typeof g === "string" && g.length === S.answer.id.length;
 function loadDaily() {
@@ -900,7 +915,7 @@ async function load() {
   showLine({ text: "cargando...", think: true });
   scheduleBlink();
   const endpoint = document.querySelector('meta[name="comandle-stats-api"]')?.content;
-  feed = communityFeed({ endpoint, onChange: () => { renderCrowd(); if (openSheet === $("stats") && statsTab === "ranking") renderRanking(); } });
+  feed = communityFeed({ endpoint, onChange: () => { renderCrowd(); renderStart(); if (openSheet === $("stats") && statsTab === "ranking") renderRanking(); } });
   try {
     const [cmds, list] = await Promise.all([
       fetch("commands.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))),

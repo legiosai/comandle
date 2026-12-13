@@ -16,6 +16,8 @@ let ALLOWED_SET = new Set();
 const COVER = "img/libro-tapa.jpg";
 const BOOK_SUB = "Linux, las abstracciones que fallan y el camino a la ciberseguridad";
 const INSTALL = "go install github.com/legiosai/comandle@latest";
+// The title index.html came with. A room puts its code there; any other round gets it back.
+const TITLE = document.title;
 
 /* ---- small helpers ---- */
 const $ = (id) => document.getElementById(id);
@@ -110,7 +112,7 @@ function renderMeta() {
   const mode = S.mode === "practice" ? `<i>·</i><span class="mode">práctica</span>${dailyDone() ? "" : `<i>·</i><button class="linkish" id="back-daily" type="button">volver al #${S.day}</button>`}` : "";
   $("meta").innerHTML = parts + mode;
   $("back-daily")?.addEventListener("click", loadDailyAndRender);
-  document.title = S.mode === "room" ? `comandle · sala ${S.room}` : "comandle";
+  document.title = S.mode === "room" ? `comandle · sala ${S.room}` : TITLE;
 }
 // When each clue shows, as logic.mjs cluesVisible decides it.
 const CLUE_AT = ["después de 2 intentos fallidos", "después de 4", "después de 5"];

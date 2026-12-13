@@ -6,20 +6,21 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://vtsecurity.com.ar; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="comandle-stats-api" content="https://vtsecurity.com.ar/api/comandle">
-  <title>comandle</title>
+  <title>comandle · adiviná el comando de Linux del día</title>
   <meta name="description" content="Adiviná el comando de Linux o seguridad del día en 6 intentos. Al final te lo explica, con ejemplos y una nota de seguridad.">
   <link rel="canonical" href="https://comandle.valentorassa.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://comandle.valentorassa.com/">
   <meta property="og:site_name" content="comandle · VT Security">
   <meta property="og:locale" content="es_AR">
-  <meta property="og:title" content="comandle">
+  <meta property="og:title" content="comandle · adiviná el comando de Linux del día">
   <meta property="og:description" content="Adiviná el comando de Linux o seguridad del día en 6 intentos.">
   <meta property="og:image" content="https://comandle.valentorassa.com/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="comandle: adiviná el comando del día en 6 intentos. Un tablero con cuatro intentos y el pingüino vt en ASCII.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="comandle · adiviná el comando de Linux del día">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
@@ -29,13 +30,41 @@
   <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="game.css">
   <script type="module" src="game.mjs"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "comandle",
+    "description": "Adiviná el comando de Linux o seguridad del día en 6 intentos. Al final te lo explica, con ejemplos y una nota de seguridad.",
+    "url": "https://comandle.valentorassa.com/",
+    "applicationCategory": "GameApplication",
+    "inLanguage": "es",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": 0 },
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "sameAs": ["https://github.com/legiosai/comandle"],
+    "author": {
+      "@type": "Person",
+      "@id": "https://valentorassa.com/#person",
+      "name": "Valentín Torassa Colombero",
+      "url": "https://valentorassa.com/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://legios.com.ar/#organization",
+      "name": "Legios",
+      "url": "https://legios.com.ar/",
+      "sameAs": ["https://github.com/legiosai"]
+    }
+  }
+  </script>
 </head>
 <body>
 
 <div class="app" id="app">
   <header class="top">
     <div class="brand">
-      <img src="img/logo-96.png" alt="" width="24" height="24">
+      <img src="img/logo-96.png" alt="Logo de comandle" width="24" height="24">
       <h1 class="word">comandle<span class="caret" aria-hidden="true"></span></h1>
       <span class="num" id="num"></span>
     </div>

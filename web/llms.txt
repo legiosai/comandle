@@ -1,0 +1,23 @@
+# comandle
+
+> Adiviná el comando de Linux o seguridad del día en 6 intentos. Al final te lo explica, con ejemplos y una nota de seguridad.
+
+comandle es un juego diario en español, del estilo de Wordle, con comandos de Linux y de seguridad. Todos los días hay un comando nuevo, el mismo para todos, que cambia a medianoche, hora de Argentina. Se juega en el navegador o en la terminal. Es gratis y no usa cuentas ni cookies. Lo hace VT Security (Valentín Torassa Colombero) y lo publica Legios. El código está en https://github.com/legiosai/comandle, con licencia Apache-2.0.
+
+## Cómo se juega
+
+- Escribís un comando real con la misma cantidad de letras que el del día. Cada letra queda verde si está en su lugar, amarilla si está en otra posición y gris si no está.
+- La categoría se ve desde el principio (archivos, texto, procesos, redes, permisos, sistema, seguridad, paquetes, git o contenedores). Con 2, 4 y 5 intentos fallidos se destapa una pista.
+- Al final aparece la ficha del comando, que dice qué hace, da tres ejemplos y marca qué tener en cuenta de seguridad.
+- «Practicar otro» juega una ronda con un comando al azar, por categoría y por nivel (básico, intermedio o avanzado). La práctica no suma a las estadísticas ni al ranking.
+
+## Cuándo usarlo
+
+Sirve cuando alguien busca un juego diario para aprender o repasar comandos de Linux y de seguridad en español, o una actividad para una clase o una charla. En el modo clase se proyecta una sala y el público juega el mismo comando desde el celular. No es un manual ni una referencia completa de comandos. Solo entran comandos con nombres de 4 a 8 caracteres, y cada ficha explica uno solo.
+
+## Páginas principales
+
+- [comandle](https://comandle.valentorassa.com/): el comando del día, la práctica, los comandos anteriores, las estadísticas y el ranking
+- [Modo clase](https://comandle.valentorassa.com/sala.html): una sala para proyectar, con un código y un QR para entrar desde el celular
+- [Código fuente](https://github.com/legiosai/comandle): la web, la versión de terminal en Go y la lista de comandos
+- [Versión de terminal](https://github.com/legiosai/comandle/releases): binarios para Linux, macOS y Windows

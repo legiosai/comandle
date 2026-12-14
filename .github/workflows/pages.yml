@@ -29,7 +29,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir _site
-          cp web/index.html web/game.css web/game.mjs web/logic.mjs web/stats.mjs web/community.mjs web/robots.txt web/sitemap.xml web/llms.txt _site/
+          cp web/index.html web/preguntas.html web/game.css web/game.mjs web/logic.mjs web/stats.mjs web/community.mjs web/robots.txt web/sitemap.xml web/llms.txt _site/
           cp web/sala.html web/style.css web/sala.mjs web/presentador.mjs _site/
           cp -R web/fonts web/img web/vendor _site/
           cp data/commands.json data/allowed.txt _site/

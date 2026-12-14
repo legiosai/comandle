@@ -19,5 +19,6 @@ Sirve cuando alguien busca un juego diario para aprender o repasar comandos de L
 
 - [comandle](https://comandle.valentorassa.com/): el comando del día, la práctica, los comandos anteriores, las estadísticas y el ranking
 - [Modo clase](https://comandle.valentorassa.com/sala.html): una sala para proyectar, con un código y un QR para entrar desde el celular
+- [Preguntas frecuentes](https://comandle.valentorassa.com/preguntas.html): en qué se diferencia de Wordle, si es gratis, la versión de terminal, qué datos guarda y quién lo hace
 - [Código fuente](https://github.com/legiosai/comandle): la web, la versión de terminal en Go y la lista de comandos
 - [Versión de terminal](https://github.com/legiosai/comandle/releases): binarios para Linux, macOS y Windows

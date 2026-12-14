@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>comandle · preguntas frecuentes</title>
+  <meta name="description" content="Qué es comandle y en qué se diferencia de Wordle, si es gratis, si se juega en la terminal, qué datos guarda y quién lo hace.">
+  <link rel="canonical" href="https://comandle.valentorassa.com/preguntas.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://comandle.valentorassa.com/preguntas.html">
+  <meta property="og:site_name" content="comandle · VT Security">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="comandle · preguntas frecuentes">
+  <meta property="og:description" content="Qué es comandle y en qué se diferencia de Wordle, si es gratis, si se juega en la terminal, qué datos guarda y quién lo hace.">
+  <meta property="og:image" content="https://comandle.valentorassa.com/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="comandle: adiviná el comando del día en 6 intentos. Un tablero con cuatro intentos y el pingüino vt en ASCII.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="comandle · preguntas frecuentes">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="game.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://comandle.valentorassa.com/preguntas.html#faq",
+    "url": "https://comandle.valentorassa.com/preguntas.html",
+    "name": "comandle · preguntas frecuentes",
+    "description": "Qué es comandle y en qué se diferencia de Wordle, si es gratis, si se juega en la terminal, qué datos guarda y quién lo hace.",
+    "inLanguage": "es",
+    "about": {
+      "@type": "WebApplication",
+      "name": "comandle",
+      "url": "https://comandle.valentorassa.com/"
+    },
+    "author": {
+      "@type": "Person",
+      "@id": "https://valentorassa.com/#person",
+      "name": "Valentín Torassa Colombero",
+      "url": "https://valentorassa.com/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "@id": "https://legios.com.ar/#organization",
+      "name": "Legios",
+      "url": "https://legios.com.ar/",
+      "sameAs": ["https://github.com/legiosai"]
+    },
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "¿Hay un juego tipo Wordle para adivinar comandos de Linux?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí, comandle es un juego diario del estilo de Wordle, en español, con comandos de Linux y de seguridad. Tenés 6 intentos para adivinar el comando del día, que es el mismo para todos y cambia a medianoche, hora de Argentina. Se juega en el navegador o en la terminal."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿En qué se diferencia de Wordle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "En vez de palabras se adivinan nombres de comandos reales, de 4 a 8 caracteres. Ves la categoría desde el principio, y con 2, 4 y 5 intentos fallidos se destapa una pista. Cuando termina la ronda aparece la ficha del comando, que dice qué hace, da tres ejemplos y marca qué tener en cuenta de seguridad."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Es gratis? ¿Hay que registrarse?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Es gratis y no hace falta crear cuenta ni elegir nombre. El código es abierto, con licencia Apache-2.0."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Puedo jugar más de una vez por día?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí, «Practicar otro» juega una ronda con un comando al azar, aparte del comando del día. Podés elegir categoría y nivel, y la práctica no suma a tus estadísticas ni al ranking. El reloj de arriba abre los comandos anteriores, cada uno con su ficha."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Se puede jugar en la terminal?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sí, comandle también es un programa de terminal, con el mismo comando del día que la web. Con Go 1.27 o superior lo instalás con go install github.com/legiosai/comandle@latest, o bajás el binario para Linux, macOS o Windows desde Releases. La versión de terminal no se conecta a internet."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Qué datos guarda comandle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "La web no usa cookies ni guarda nada que te identifique. Cuando empezás o terminás una partida suma 1 a un contador del día y de la hora, sin IP ni identificador, y si tu navegador tiene activado Global Privacy Control no manda eventos. Tus estadísticas quedan en el almacenamiento local de tu navegador."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "¿Quién hace comandle?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Lo hace Valentín Torassa Colombero, de VT Security, y lo publica Legios. El código está en github.com/legiosai/comandle."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<div class="page">
+  <header class="top">
+    <a class="brand" href="./" title="Ir al juego">
+      <img src="img/logo-96.png" alt="" width="24" height="24">
+      <span class="word">comandle<span class="caret" aria-hidden="true"></span></span>
+    </a>
+    <a class="play-link" href="./">jugar el comando de hoy</a>
+  </header>
+
+  <main class="faq">
+    <h1>Preguntas frecuentes</h1>
+
+    <section class="q">
+      <h2>¿Hay un juego tipo Wordle para adivinar comandos de Linux?</h2>
+      <p>Sí, comandle es un juego diario del estilo de Wordle, en español, con comandos de Linux y de seguridad. Tenés 6 intentos para adivinar el comando del día, que es el mismo para todos y cambia a medianoche, hora de Argentina. Se juega en el navegador o en la terminal.</p>
+    </section>
+
+    <section class="q">
+      <h2>¿En qué se diferencia de Wordle?</h2>
+      <p>En vez de palabras se adivinan nombres de comandos reales, de 4 a 8 caracteres. Ves la categoría desde el principio, y con 2, 4 y 5 intentos fallidos se destapa una pista. Cuando termina la ronda aparece la ficha del comando, que dice qué hace, da tres ejemplos y marca qué tener en cuenta de seguridad.</p>
+    </section>
+
+    <section class="q">
+      <h2>¿Es gratis? ¿Hay que registrarse?</h2>
+      <p>Es gratis y no hace falta crear cuenta ni elegir nombre. El código es abierto, con licencia Apache-2.0.</p>
+    </section>
+
+    <section class="q">
+      <h2>¿Puedo jugar más de una vez por día?</h2>
+      <p>Sí, «Practicar otro» juega una ronda con un comando al azar, aparte del comando del día. Podés elegir categoría y nivel, y la práctica no suma a tus estadísticas ni al ranking. El reloj de arriba abre los comandos anteriores, cada uno con su ficha.</p>
+    </section>
+
+    <section class="q">
+      <h2>¿Se puede jugar en la terminal?</h2>
+      <p>Sí, comandle también es un programa de terminal, con el mismo comando del día que la web. Con Go 1.27 o superior lo instalás con <code>go install github.com/legiosai/comandle@latest</code>, o bajás el binario para Linux, macOS o Windows desde <a href="https://github.com/legiosai/comandle/releases" rel="noopener">Releases</a>. La versión de terminal no se conecta a internet.</p>
+    </section>
+
+    <section class="q">
+      <h2>¿Qué datos guarda comandle?</h2>
+      <p>La web no usa cookies ni guarda nada que te identifique. Cuando empezás o terminás una partida suma 1 a un contador del día y de la hora, sin IP ni identificador, y si tu navegador tiene activado Global Privacy Control no manda eventos. Tus estadísticas quedan en el almacenamiento local de tu navegador.</p>
+    </section>
+
+    <section class="q">
+      <h2>¿Quién hace comandle?</h2>
+      <p>Lo hace Valentín Torassa Colombero, de VT Security, y lo publica Legios. El código está en <a href="https://github.com/legiosai/comandle" rel="noopener">github.com/legiosai/comandle</a>.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a class="book-line" href="https://valentorassa.com/libro?ref=comandle" target="_blank" rel="noopener">del autor de <em>No podés defender lo que no entendés</em></a>
+    <a class="code" href="https://github.com/legiosai/comandle" target="_blank" rel="noopener">código ↗</a>
+  </footer>
+</div>
+
+</body>
+</html>

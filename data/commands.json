@@ -3114,5 +3114,1667 @@
       }
     ],
     "security": "No agregues un repositorio con --no-gpgcheck ni aceptes una clave nueva sin verificar su huella, porque la firma es lo que garantiza que el paquete viene de quien dice y que nadie lo modificó en el camino."
+  },
+  {
+    "id": "mkdir",
+    "category": "archivos",
+    "level": "básico",
+    "clues": [
+      "Crea carpetas nuevas.",
+      "Con -p arma toda la ruta de una vez, con los niveles intermedios que falten, y no se queja si ya existe.",
+      "Su nombre abrevia «make directory»."
+    ],
+    "summary": "Crea directorios.",
+    "explanation": "mkdir crea uno o varios directorios vacíos. Sin opciones falla si el directorio ya existe o si falta alguno de los niveles anteriores; con -p crea los que falten y no da error si ya estaban, y por eso es la forma habitual en scripts. Los permisos del directorio nuevo salen de 777 menos tu umask, salvo que los fijes con -m.",
+    "examples": [
+      {
+        "cmd": "mkdir -p ~/proyecto/src/tests",
+        "desc": "Crea toda la ruta, con los directorios intermedios que falten."
+      },
+      {
+        "cmd": "mkdir -m 700 ~/respaldos",
+        "desc": "Crea un directorio al que solo podés entrar vos, sin pasar por un momento con permisos más abiertos."
+      },
+      {
+        "cmd": "mkdir -v enero febrero marzo",
+        "desc": "Crea tres directorios y avisa por cada uno."
+      }
+    ],
+    "security": "Si vas a guardar algo sensible, creá el directorio con -m 700 en vez de crearlo y cerrarlo después con chmod, porque en el medio otro usuario puede entrar; y tené en cuenta que con -p ese modo se aplica solo al último nivel.",
+    "book": {
+      "chapter": 4,
+      "title": "Quién actúa, y con qué permiso"
+    }
+  },
+  {
+    "id": "tmux",
+    "category": "procesos",
+    "level": "intermedio",
+    "clues": [
+      "Abre sesiones de terminal que siguen vivas aunque cierres la ventana o se corte la conexión.",
+      "Divide la pantalla en paneles, y casi todos sus atajos empiezan con Ctrl+b.",
+      "Su nombre abrevia «terminal multiplexer»."
+    ],
+    "summary": "Mantiene sesiones de terminal abiertas y las divide en ventanas y paneles.",
+    "explanation": "tmux corre un servidor que mantiene tus sesiones: te desconectás con Ctrl+b d, el trabajo sigue, y más tarde volvés con tmux attach. Es la forma cómoda de dejar un proceso largo en un servidor al que entrás por SSH. Cada sesión tiene ventanas y cada ventana, paneles: Ctrl+b c abre una ventana y Ctrl+b % parte la actual en dos columnas.",
+    "examples": [
+      {
+        "cmd": "tmux new -s trabajo",
+        "desc": "Abre una sesión nueva con nombre."
+      },
+      {
+        "cmd": "tmux ls",
+        "desc": "Lista las sesiones que siguen abiertas."
+      },
+      {
+        "cmd": "tmux attach -t trabajo",
+        "desc": "Vuelve a esa sesión, con todo como lo dejaste."
+      }
+    ],
+    "security": "Una sesión que quedó abierta es una shell lista para usar, con tus claves cargadas y tal vez un sudo reciente: cualquiera que entre con tu usuario puede engancharse, así que cerrá las que no uses."
+  },
+  {
+    "id": "date",
+    "category": "sistema",
+    "level": "básico",
+    "clues": [
+      "Te dice qué momento es según tu equipo, o lo escribe con el formato que le pidas.",
+      "Con +%F sale año-mes-día, con -u la hora universal y con -d calcula, por ejemplo, qué día fue hace dos semanas.",
+      "Su nombre es «fecha» en inglés."
+    ],
+    "summary": "Muestra, convierte y calcula fechas y horas.",
+    "explanation": "date sin argumentos imprime la fecha y la hora del sistema en tu zona horaria. Después de un + le pasás un formato, como +%F para 2027-02-09 o +%s para los segundos desde 1970, y con -d convierte o calcula: entiende «yesterday», «2 days ago» o un @ seguido de segundos. Las variantes de GNU y BSD difieren: en macOS las cuentas se hacen con -v.",
+    "examples": [
+      {
+        "cmd": "date +%F_%H%M",
+        "desc": "Imprime algo como 2027-02-09_1430, cómodo para nombrar archivos que después se ordenan solos."
+      },
+      {
+        "cmd": "date -d @1700000000",
+        "desc": "Convierte segundos desde 1970, como los que aparecen en muchos logs, en una fecha legible."
+      },
+      {
+        "cmd": "date -u -d \"2 hours ago\"",
+        "desc": "Muestra qué hora era hace dos horas, en UTC."
+      }
+    ],
+    "security": "Para reconstruir un incidente usá la misma zona horaria en todos los equipos, mejor UTC, y verificá con timedatectl que el reloj esté sincronizado: con relojes corridos, el orden de los hechos que arman los logs es falso."
+  },
+  {
+    "id": "sshfs",
+    "category": "redes",
+    "level": "intermedio",
+    "clues": [
+      "Monta una carpeta de otro equipo como si estuviera en el tuyo.",
+      "No necesita nada especial del otro lado: le alcanza con que puedas entrar por SSH.",
+      "Usa FUSE, y su nombre le suma al protocolo las iniciales de «sistema de archivos» en inglés."
+    ],
+    "summary": "Monta un directorio remoto por SSH.",
+    "explanation": "sshfs monta un directorio remoto a través de SFTP: lo abrís con tu editor o tu explorador de archivos como si fuera local, y cada lectura o escritura viaja por SSH. Como usa FUSE, no hace falta ser root. Es cómodo para editar, pero lento con muchos archivos chicos, y si se corta la conexión los programas que lo estén usando pueden quedar colgados. Se desmonta con fusermount3 -u y la carpeta.",
+    "examples": [
+      {
+        "cmd": "sshfs ana@servidor.example.com:/var/www ~/remoto",
+        "desc": "Monta /var/www del servidor en una carpeta tuya, que ya tiene que existir."
+      },
+      {
+        "cmd": "sshfs -o ro ana@servidor.example.com:/var/log ~/remoto",
+        "desc": "Lo monta en solo lectura, para mirar logs sin riesgo de cambiarlos."
+      },
+      {
+        "cmd": "sshfs -o reconnect,ServerAliveInterval=15 ana@servidor.example.com: ~/remoto",
+        "desc": "Se reconecta solo si se corta; sin ruta después de los dos puntos, monta tu carpeta personal."
+      }
+    ],
+    "security": "Evitá la opción allow_other: con ella todos los usuarios de tu equipo entran a los archivos remotos con tus permisos. Montá con -o ro cuando solo vas a leer, así un error local no borra nada del otro lado."
+  },
+  {
+    "id": "dpkg-deb",
+    "category": "paquetes",
+    "level": "avanzado",
+    "clues": [
+      "Abre y arma archivos .deb sin instalar nada.",
+      "Con -c lista los archivos que trae, con -I muestra su ficha y con -x los extrae.",
+      "Es la parte de dpkg que trabaja con el archivo suelto, y su nombre termina con la extensión."
+    ],
+    "summary": "Inspecciona, extrae y construye paquetes .deb.",
+    "explanation": "dpkg-deb trabaja con el archivo .deb en sí, sin tocar lo que está instalado. Un .deb es un archivo ar con dos partes: los datos, que son los archivos que se copian al sistema, y el control, con la ficha y los scripts que corren al instalar. Por eso sirve para mirar un paquete antes de confiar en él y para armar uno propio. dpkg lo llama por atrás cada vez que instala algo.",
+    "examples": [
+      {
+        "cmd": "dpkg-deb -c paquete.deb",
+        "desc": "Lista los archivos que va a copiar, con sus permisos y sus dueños."
+      },
+      {
+        "cmd": "dpkg-deb -I paquete.deb",
+        "desc": "Muestra la ficha: versión, dependencias, quién lo mantiene y qué scripts trae."
+      },
+      {
+        "cmd": "dpkg-deb -e paquete.deb control/",
+        "desc": "Extrae la ficha y los scripts que correrían como root al instalarlo, para leerlos antes."
+      }
+    ],
+    "security": "Un .deb bajado de una web instala lo que quiera y corre sus scripts como root: leé preinst y postinst con dpkg-deb -e antes de instalarlo, y preferí siempre un repositorio firmado.",
+    "lab": "https://securitylabs.valentorassa.com/labs/linux-real/anatomia-de-un-deb/",
+    "book": {
+      "chapter": 11,
+      "title": "Debian, o el permiso para mirar"
+    }
+  },
+  {
+    "id": "echo",
+    "category": "texto",
+    "level": "básico",
+    "clues": [
+      "Repite en pantalla lo que le escribas.",
+      "Con -n no agrega el salto de línea del final, y en bash es un comando interno.",
+      "Su nombre es la palabra en inglés para lo que devuelve una montaña cuando gritás."
+    ],
+    "summary": "Imprime texto en la salida.",
+    "explanation": "echo escribe sus argumentos separados por un espacio y termina con un salto de línea. Lo usás para ver el valor de una variable o para mandar una línea a un archivo con > o >>. Cada shell trata distinto las barras invertidas y las opciones -n y -e, así que en scripts que tienen que andar en cualquier lado conviene printf.",
+    "examples": [
+      {
+        "cmd": "echo \"$PATH\"",
+        "desc": "Muestra el valor de una variable."
+      },
+      {
+        "cmd": "echo \"192.0.2.10 prueba.example.com\" | sudo tee -a /etc/hosts",
+        "desc": "Agrega una línea a un archivo de root; con >> directo fallaría, porque la redirección la hace tu shell, sin sudo."
+      },
+      {
+        "cmd": "echo $?",
+        "desc": "Muestra el código de salida del último comando: 0 si terminó bien."
+      }
+    ],
+    "security": "No escribas contraseñas como argumento, porque quedan en el historial del shell; y poné las variables entre comillas dobles, para que el shell no expanda asteriscos ni corte por espacios lo que tengan adentro.",
+    "book": {
+      "chapter": 6,
+      "title": "Arranque, servicios y logs"
+    }
+  },
+  {
+    "id": "useradd",
+    "category": "permisos",
+    "level": "intermedio",
+    "clues": [
+      "Crea cuentas en el sistema.",
+      "Con -m arma la carpeta personal, con -s elige el shell y con -r crea una cuenta para un servicio.",
+      "En Debian hay otro más amable, con las mismas dos palabras en el orden inverso."
+    ],
+    "summary": "Crea usuarios.",
+    "explanation": "useradd agrega una línea en /etc/passwd, otra en /etc/shadow y el grupo del usuario. Es de bajo nivel: en Debian y Ubuntu, sin -m no crea la carpeta personal, y la cuenta nace sin contraseña, bloqueada, hasta que corras passwd. Ahí mismo, adduser hace el trabajo con preguntas. Para cambiar una cuenta existente está usermod y para borrarla, userdel.",
+    "examples": [
+      {
+        "cmd": "sudo useradd -m -s /bin/bash ana",
+        "desc": "Crea la cuenta de ana con su carpeta personal y bash como shell."
+      },
+      {
+        "cmd": "sudo useradd -r -s /usr/sbin/nologin miapp",
+        "desc": "Crea una cuenta de sistema para un servicio, sin shell para iniciar sesión."
+      },
+      {
+        "cmd": "sudo useradd -D",
+        "desc": "Muestra los valores que usa por defecto, como el shell y la carpeta base."
+      }
+    ],
+    "security": "Dale a cada servicio su propia cuenta, sin shell y sin sudo: si lo vulneran, el atacante queda con los permisos de esa cuenta y no con los de root. No pases la contraseña con -p, porque queda a la vista en la lista de procesos."
+  },
+  {
+    "id": "tree",
+    "category": "archivos",
+    "level": "básico",
+    "clues": [
+      "Dibuja una carpeta y todo lo que tiene adentro, con ramas.",
+      "Con -L limitás cuántos niveles baja, con -a muestra también lo oculto y con -d solo las carpetas.",
+      "Su nombre es «árbol» en inglés."
+    ],
+    "summary": "Muestra el contenido de un directorio en forma de árbol.",
+    "explanation": "tree recorre un directorio y muestra su contenido con sangría, y al final cuenta cuántos directorios y archivos hay. Sirve para entender un proyecto de un vistazo o para pegar su estructura en una documentación. En muchas distribuciones no viene instalado: lo agregás con el paquete tree.",
+    "examples": [
+      {
+        "cmd": "tree -L 2 ~/proyecto",
+        "desc": "Muestra solo dos niveles, para no llenar la pantalla."
+      },
+      {
+        "cmd": "tree -a -I \".git|node_modules\"",
+        "desc": "Muestra también lo oculto, salteando dos directorios que hacen ruido."
+      },
+      {
+        "cmd": "tree -pug /etc/ssh",
+        "desc": "Suma a cada entrada sus permisos, su dueño y su grupo."
+      }
+    ],
+    "security": "Antes de pegar la salida en un issue o en un chat, revisala: los nombres de los archivos también cuentan cosas, como clientes, proyectos sin anunciar o una copia de un .env."
+  },
+  {
+    "id": "nikto",
+    "category": "seguridad",
+    "level": "intermedio",
+    "clues": [
+      "Revisa un servidor web en busca de archivos peligrosos, versiones viejas y malas configuraciones.",
+      "Hace miles de pedidos conocidos sin ningún disimulo, así que queda en todos los logs.",
+      "Está escrito en Perl, y comparte las tres primeras letras con una marca de zapatillas."
+    ],
+    "summary": "Escanea servidores web en busca de problemas conocidos.",
+    "explanation": "nikto prueba contra un sitio una lista de miles de archivos y configuraciones que suelen ser un problema: paneles de administración, copias de respaldo, cabeceras que faltan, software desactualizado. Es rápido para una primera mirada, pero no entiende la aplicación y da falsos positivos, así que cada hallazgo se confirma a mano.",
+    "examples": [
+      {
+        "cmd": "nikto -h http://localhost:8080",
+        "desc": "Revisa un servidor que corre en tu equipo."
+      },
+      {
+        "cmd": "nikto -h http://localhost:8080 -o informe.html -Format htm",
+        "desc": "Guarda el resultado en un informe HTML."
+      },
+      {
+        "cmd": "nikto -h http://192.0.2.10 -Tuning 23",
+        "desc": "Limita la prueba a archivos por defecto y fuga de información, que son los tipos 2 y 3."
+      }
+    ],
+    "security": "Correlo solo contra servidores tuyos o con permiso por escrito: en muchos países probar sistemas ajenos es delito, y además puede tirar un servicio frágil."
+  },
+  {
+    "id": "lscpu",
+    "category": "sistema",
+    "level": "básico",
+    "clues": [
+      "Te cuenta qué procesador tiene el equipo.",
+      "Dice el modelo, los núcleos, los hilos y la arquitectura, y también si es una máquina virtual.",
+      "Es de la familia de lsblk, y termina con la sigla del procesador en inglés."
+    ],
+    "summary": "Muestra información del procesador.",
+    "explanation": "lscpu junta lo que el kernel sabe del procesador, de /proc/cpuinfo y de /sys, en una lista legible: arquitectura, cantidad de núcleos y de hilos, memoria caché y extensiones. Lo usás para saber si bajar el binario x86_64 o el aarch64, o cuántos trabajos en paralelo lanzar. Si el equipo es virtual, suele decir también con qué hipervisor.",
+    "examples": [
+      {
+        "cmd": "lscpu",
+        "desc": "Muestra toda la información del procesador."
+      },
+      {
+        "cmd": "lscpu -e",
+        "desc": "Muestra una fila por CPU lógica, con su núcleo y su zócalo."
+      },
+      {
+        "cmd": "lscpu | grep -A 30 Vulnerab",
+        "desc": "Lista las fallas conocidas del procesador, como Meltdown y Spectre, y si el kernel las mitiga."
+      }
+    ],
+    "security": "La sección de vulnerabilidades dice Vulnerable, Mitigation o Not affected para cada falla del procesador: si ves Vulnerable, casi siempre falta actualizar el kernel o el microcódigo."
+  },
+  {
+    "id": "delta",
+    "category": "git",
+    "level": "intermedio",
+    "clues": [
+      "Le pone color y números de línea a las diferencias entre versiones.",
+      "Se configura como el paginador de git, y resalta adentro de cada línea la palabra que cambió.",
+      "Está escrito en Rust, y su nombre es la letra griega que en matemática significa «diferencia»."
+    ],
+    "summary": "Muestra las diferencias de git con resaltado de sintaxis.",
+    "explanation": "delta toma la salida de git diff, git show o git blame y la muestra con resaltado de sintaxis, números de línea y las palabras que cambiaron marcadas adentro de cada línea. No reemplaza a git: se pone como paginador en core.pager y actúa solo al mostrar. El paquete se llama git-delta en varias distribuciones, porque el nombre corto ya estaba usado.",
+    "examples": [
+      {
+        "cmd": "git diff | delta --side-by-side",
+        "desc": "Muestra los cambios en dos columnas, lo viejo a la izquierda y lo nuevo a la derecha."
+      },
+      {
+        "cmd": "git config --global core.pager delta",
+        "desc": "Deja delta como paginador de git en todos tus repositorios."
+      },
+      {
+        "cmd": "delta viejo.conf nuevo.conf",
+        "desc": "Compara dos archivos cualquiera, aunque no estén en un repositorio."
+      }
+    ],
+    "security": "Un diff bien presentado ayuda a revisar, pero no muestra todo: desconfiá de los archivos generados que nadie abre y de los caracteres invisibles o que invierten el sentido del texto, que cambian lo que hace el código sin que se note al leerlo."
+  },
+  {
+    "id": "nethogs",
+    "category": "redes",
+    "level": "básico",
+    "clues": [
+      "Te muestra en vivo qué programa está usando tu conexión.",
+      "Agrupa el tráfico por proceso, no por dirección ni por protocolo como otras herramientas.",
+      "Su nombre junta «red» y «acaparadores» en inglés."
+    ],
+    "summary": "Muestra el consumo de red de cada proceso.",
+    "explanation": "nethogs responde por qué internet anda lento en tu equipo: lista los procesos con lo que envían y reciben por segundo, ordenados por consumo. Herramientas como iftop te muestran con qué direcciones hablás; esta te dice qué programa lo hace. Necesita permisos para leer los paquetes, así que se corre con sudo.",
+    "examples": [
+      {
+        "cmd": "sudo nethogs",
+        "desc": "Muestra el consumo por proceso y se actualiza cada segundo; salís con q."
+      },
+      {
+        "cmd": "sudo nethogs -d 5 eth0",
+        "desc": "Mira una sola interfaz y actualiza cada cinco segundos."
+      },
+      {
+        "cmd": "sudo nethogs -v 3",
+        "desc": "Muestra el total en megabytes desde que lo abriste, en vez de la velocidad."
+      }
+    ],
+    "security": "Es un buen primer paso cuando un equipo transmite de más: un proceso desconocido que envía datos sin parar puede ser una sincronización legítima o algo que no debería estar, y con su PID podés seguir con lsof -p y con readlink sobre /proc/PID/exe."
+  },
+  {
+    "id": "capsh",
+    "category": "permisos",
+    "level": "avanzado",
+    "clues": [
+      "Muestra y prueba los permisos sueltos en los que Linux partió el poder de root.",
+      "Con --print ves los de tu proceso, y con --drop lanzás una shell a la que le faltan algunos.",
+      "Traduce valores como 00000000a80425fb con --decode, y su nombre junta la abreviatura de esos permisos con la de shell."
+    ],
+    "summary": "Muestra, traduce y prueba capabilities de Linux.",
+    "explanation": "capsh trabaja con las capabilities, los permisos en los que el kernel divide lo que antes era todo o nada para root: abrir puertos bajos, cambiar la hora, configurar la red. Sirve para ver cuáles tiene un proceso, traducir los valores en hexadecimal que aparecen en /proc y probar qué le pasa a un programa si le sacás uno, antes de configurarlo así en un contenedor o en systemd.",
+    "examples": [
+      {
+        "cmd": "capsh --print",
+        "desc": "Muestra las capabilities de tu shell y los límites que tiene."
+      },
+      {
+        "cmd": "capsh --decode=00000000a80425fb",
+        "desc": "Traduce a nombres el conjunto que Docker les da por defecto a sus contenedores."
+      },
+      {
+        "cmd": "sudo capsh --drop=cap_chown -- -c 'chown nobody notas.txt'",
+        "desc": "Corre un comando sin cap_chown: aunque sea root, cambiar el dueño falla."
+      }
+    ],
+    "security": "El conjunto por defecto de Docker todavía incluye permisos que casi ninguna aplicación usa, como cap_net_raw: arrancá tus contenedores con --cap-drop=ALL y agregá solo los que hagan falta.",
+    "lab": "https://securitylabs.valentorassa.com/labs/linux-real/tu-root-no-es-root/",
+    "book": {
+      "chapter": 4,
+      "title": "Quién actúa, y con qué permiso"
+    }
+  },
+  {
+    "id": "split",
+    "category": "archivos",
+    "level": "intermedio",
+    "clues": [
+      "Parte un archivo grande en varios más chicos.",
+      "Con -b corta por tamaño y con -l por cantidad de líneas; los pedazos se llaman xaa, xab, xac.",
+      "Para volver a unirlos alcanza con cat, y su nombre es «dividir» en inglés."
+    ],
+    "summary": "Divide un archivo en partes.",
+    "explanation": "split lee un archivo y lo reparte en partes que nombra con letras: xaa, xab y así, o con el prefijo que le des. Con -b las partes tienen un tamaño fijo, con -l una cantidad de líneas, y con -n le decís cuántas querés en total. El original no se toca, y cat lo reconstruye igual, porque el shell le pasa las partes ordenadas por nombre.",
+    "examples": [
+      {
+        "cmd": "split -b 100M respaldo.tar.gz respaldo.parte-",
+        "desc": "Corta el archivo en partes de 100 MB: respaldo.parte-aa, respaldo.parte-ab y así."
+      },
+      {
+        "cmd": "split -n l/4 --additional-suffix=.csv datos.csv parte-",
+        "desc": "Lo reparte en cuatro archivos sin cortar ninguna línea por la mitad."
+      },
+      {
+        "cmd": "split -l 1000 usuarios.txt lote-",
+        "desc": "Arma lotes de mil líneas cada uno."
+      }
+    ],
+    "security": "Guardá el sha256sum del archivo original y comparalo después de unir las partes: así detectás un pedazo que falta, está cortado o fue reemplazado en el camino."
+  },
+  {
+    "id": "killall",
+    "category": "procesos",
+    "level": "básico",
+    "clues": [
+      "Termina todos los procesos que tengan el nombre que le digas.",
+      "Con -i pregunta antes de cada uno y con -u filtra por usuario.",
+      "Su nombre le suma «todos» en inglés al comando que hace lo mismo con un PID."
+    ],
+    "summary": "Manda una señal a todos los procesos con un nombre.",
+    "explanation": "killall manda una señal, TERM si no decís otra, a todos los procesos con el nombre exacto que le pases. Te ahorra buscar los PID cuando un programa dejó varios procesos abiertos. En Linux viene en el paquete psmisc, y se diferencia de pkill en que pide el nombre completo y no un patrón, así que es más difícil llevarse de más.",
+    "examples": [
+      {
+        "cmd": "killall -i firefox",
+        "desc": "Pregunta por cada proceso antes de terminarlo."
+      },
+      {
+        "cmd": "killall -v -u ana node",
+        "desc": "Termina los procesos node de ana y avisa a cuáles les mandó la señal."
+      },
+      {
+        "cmd": "sudo killall -HUP dnsmasq",
+        "desc": "Manda HUP en vez de TERM, que a dnsmasq le hace releer /etc/hosts y vaciar su caché."
+      }
+    ],
+    "security": "En Solaris y otros Unix, el comando con este mismo nombre termina todos los procesos del sistema: antes de usarlo en una máquina que no sea Linux, BSD o macOS, leé su manual. Con sudo alcanza a los procesos de todos los usuarios."
+  },
+  {
+    "id": "gawk",
+    "category": "texto",
+    "level": "intermedio",
+    "clues": [
+      "Procesa texto por columnas: para cada línea decide si la muestra y qué parte.",
+      "Llama $1 a la primera columna, $NF a la última y NR al número de línea.",
+      "Es la versión de GNU de un lenguaje de 1977 que lleva las iniciales de Aho, Weinberger y Kernighan."
+    ],
+    "summary": "Filtra, suma y reordena texto en columnas.",
+    "explanation": "gawk es un lenguaje chico para texto en columnas: parte cada línea en campos y vos escribís una condición y una acción entre llaves. Sirve para sumar una columna, filtrar por un valor o cambiar el orden de los campos, donde cut y grep se quedan cortos. En Fedora o Arch, awk es gawk; Debian trae mawk por defecto, que es más chico y no tiene todas sus funciones.",
+    "examples": [
+      {
+        "cmd": "gawk -F: '$3 >= 1000 {print $1}' /etc/passwd",
+        "desc": "Lista los usuarios con UID de 1000 en adelante, que suelen ser los de personas."
+      },
+      {
+        "cmd": "df -P | gawk 'NR > 1 && $5+0 > 80 {print $6, $5}'",
+        "desc": "Muestra los discos con más del 80 % ocupado."
+      },
+      {
+        "cmd": "gawk '{total += $10} END {print total}' access.log",
+        "desc": "Suma la columna 10, que en el formato habitual de nginx y Apache son los bytes enviados."
+      }
+    ],
+    "security": "No armes el programa pegando una variable del shell adentro, porque ese texto se ejecuta como código y el lenguaje puede correr comandos con system(): pasala con -v nombre=\"$valor\" y usala por su nombre."
+  },
+  {
+    "id": "locate",
+    "category": "archivos",
+    "level": "básico",
+    "clues": [
+      "Encuentra archivos por su nombre casi al instante, en todo el disco.",
+      "No recorre el disco: consulta una base que se renueva una vez por día, así que un archivo recién creado no aparece.",
+      "Esa base la arma updatedb, y su nombre significa «ubicar» en inglés."
+    ],
+    "summary": "Busca archivos por nombre en una base de datos.",
+    "explanation": "locate busca en una base con las rutas de todos los archivos, que updatedb arma cada tanto. Por eso responde enseguida donde find tardaría minutos, pero no ve lo que cambió desde la última actualización. En las distribuciones actuales suele venir en el paquete plocate, una versión más rápida que acepta casi las mismas opciones.",
+    "examples": [
+      {
+        "cmd": "locate -i factura",
+        "desc": "Busca en las rutas sin distinguir mayúsculas de minúsculas."
+      },
+      {
+        "cmd": "locate -l 10 \"*.conf\"",
+        "desc": "Muestra las primeras diez rutas que terminan en .conf."
+      },
+      {
+        "cmd": "sudo updatedb",
+        "desc": "Actualiza la base ahora, para que aparezca lo que creaste hoy."
+      }
+    ],
+    "security": "La base tiene los nombres de los archivos de todo el sistema, y por eso solo la leen root y un grupo propio; el comando, a su vez, te muestra solo lo que tu usuario podría ver. No aflojes los permisos de ese archivo ni lo copies a otro lado."
+  },
+  {
+    "id": "dive",
+    "category": "contenedores",
+    "level": "intermedio",
+    "clues": [
+      "Te deja explorar una imagen capa por capa, para ver qué agregó cada una.",
+      "Calcula qué parte del tamaño es desperdicio, como los archivos que una capa agrega y otra borra.",
+      "Su nombre es «bucear» en inglés."
+    ],
+    "summary": "Explora las capas de una imagen de contenedor.",
+    "explanation": "dive abre una imagen en una pantalla partida: de un lado las capas con el comando que las creó, del otro los archivos que agregó, cambió o borró cada una. Así encontrás por qué pesa tanto: una caché que quedó, un archivo copiado dos veces. Con la variable CI en true no abre la interfaz: evalúa la imagen contra unos límites y termina con error si no los cumple.",
+    "examples": [
+      {
+        "cmd": "dive nginx:alpine",
+        "desc": "Abre la imagen para recorrer sus capas."
+      },
+      {
+        "cmd": "dive build -t miapp:1.0 .",
+        "desc": "Construye la imagen y la abre apenas termina."
+      },
+      {
+        "cmd": "CI=true dive miapp:1.0",
+        "desc": "Evalúa la eficiencia sin abrir la interfaz, para usar en un pipeline."
+      }
+    ],
+    "security": "Borrar un archivo en una capa posterior no lo saca de la imagen: si en un paso copiaste una clave, dive te la muestra en esa capa, igual que la ve cualquiera que la descargue, así que rotala y usá secretos de build."
+  },
+  {
+    "id": "iperf3",
+    "category": "redes",
+    "level": "intermedio",
+    "clues": [
+      "Mide la velocidad real entre dos equipos tuyos.",
+      "En uno corre como servidor con -s y en el otro como cliente con -c; usa el puerto 5201.",
+      "Mide el rendimiento de la red, y es el único de su familia que lleva el número de versión en el nombre."
+    ],
+    "summary": "Mide el ancho de banda entre dos equipos.",
+    "explanation": "iperf3 manda todos los datos que puede durante unos segundos y te dice a qué velocidad llegaron. Como prueba solo la red, separa dos problemas que suelen confundirse: si iperf3 va rápido y copiar un archivo no, el límite es el disco o el protocolo. Tiene que estar instalado en las dos puntas. Con -R mide en el sentido contrario y con -u prueba UDP, donde además ves la pérdida de paquetes.",
+    "examples": [
+      {
+        "cmd": "iperf3 -s -1",
+        "desc": "Espera una prueba, la atiende y se cierra."
+      },
+      {
+        "cmd": "iperf3 -c 192.0.2.10",
+        "desc": "Se conecta a ese equipo y mide durante diez segundos."
+      },
+      {
+        "cmd": "iperf3 -c 192.0.2.10 -R -t 20",
+        "desc": "Mide lo que baja en vez de lo que sube, durante veinte segundos."
+      }
+    ],
+    "security": "Por defecto el servidor no pide contraseña y atiende a cualquiera que llegue al puerto 5201, así que no lo dejes corriendo: con -1 atiende una prueba y se cierra. No midas contra equipos ajenos sin permiso, porque satura el enlace."
+  },
+  {
+    "id": "modprobe",
+    "category": "sistema",
+    "level": "avanzado",
+    "clues": [
+      "Carga un módulo del kernel y, antes, todo lo que ese módulo necesita.",
+      "Con -r lo descarga y con -n -v muestra qué haría sin hacerlo.",
+      "Hace el trabajo que insmod deja a medias, y su nombre junta «módulo» y «sondear» en inglés."
+    ],
+    "summary": "Carga y descarga módulos del kernel con sus dependencias.",
+    "explanation": "modprobe agrega o saca módulos del kernel, como drivers y sistemas de archivos, y resuelve sus dependencias con el mapa que arma depmod. insmod, en cambio, carga un solo archivo y falla si le falta otro. Casi nunca lo necesitás a mano, porque el sistema lo llama al conectar un dispositivo, pero sirve para probar un driver o pasarle opciones. Lo que cambies dura hasta reiniciar; lo permanente va en /etc/modprobe.d y /etc/modules-load.d.",
+    "examples": [
+      {
+        "cmd": "sudo modprobe -n -v vfat",
+        "desc": "Muestra qué módulos cargaría, sin cargarlos."
+      },
+      {
+        "cmd": "sudo modprobe wireguard",
+        "desc": "Carga el módulo de WireGuard y los que necesite."
+      },
+      {
+        "cmd": "modprobe -c | grep '^blacklist'",
+        "desc": "Muestra la configuración completa y filtra los módulos bloqueados."
+      }
+    ],
+    "security": "Bloquear un módulo que no usás achica lo que se puede atacar, pero la línea blacklist solo evita que se cargue solo al detectar un dispositivo: para impedirlo también a mano, agregá install nombre /bin/false en un archivo de /etc/modprobe.d."
+  },
+  {
+    "id": "nano",
+    "category": "texto",
+    "level": "básico",
+    "clues": [
+      "Un editor de texto para la terminal que te muestra los atajos abajo de todo.",
+      "Guardás con Ctrl+O, salís con Ctrl+X y buscás con Ctrl+W.",
+      "Suele ser el editor por defecto en Debian y Ubuntu, y su nombre es un prefijo que significa una milmillonésima parte."
+    ],
+    "summary": "Edita archivos de texto en la terminal.",
+    "explanation": "nano edita archivos en la terminal sin modos: lo que escribís entra directo, y en las líneas de abajo están los atajos, donde ^ es Ctrl y M- es Alt. Viene instalado en Debian y Ubuntu, y es el que suele abrirse con crontab -e o git commit si no elegiste otro en la variable EDITOR.",
+    "examples": [
+      {
+        "cmd": "nano +25 app.conf",
+        "desc": "Abre el archivo con el cursor en la línea 25."
+      },
+      {
+        "cmd": "nano -l script.sh",
+        "desc": "Muestra el número de cada línea, cómodo para seguir un mensaje de error."
+      },
+      {
+        "cmd": "nano -v /etc/ssh/sshd_config",
+        "desc": "Abre el archivo en modo solo lectura, sin riesgo de cambiarlo sin querer."
+      }
+    ],
+    "security": "Para tocar archivos del sistema usá sudoedit en vez de sudo nano, así el editor corre con tu usuario y no como root; y para sudoers usá visudo, que revisa la sintaxis antes de guardar."
+  },
+  {
+    "id": "sudoedit",
+    "category": "permisos",
+    "level": "intermedio",
+    "clues": [
+      "Te deja editar un archivo de root sin que tu editor corra como root.",
+      "Hace una copia temporal, abre tu editor y al guardar la pone en su lugar.",
+      "Es lo mismo que sudo -e."
+    ],
+    "summary": "Edita archivos protegidos con tu propio editor y sin darle root.",
+    "explanation": "sudoedit copia el archivo a un temporal tuyo, lo abre con el editor de tu variable SUDO_EDITOR, VISUAL o EDITOR, y al cerrar copia el resultado al original si hubo cambios. Así el editor y sus complementos corren con tu usuario y tu configuración, y solo la copia final usa privilegios. Si no guardaste nada, el archivo no se toca.",
+    "examples": [
+      {
+        "cmd": "sudoedit /etc/ssh/sshd_config",
+        "desc": "Edita la configuración de SSH con tu editor de siempre."
+      },
+      {
+        "cmd": "SUDO_EDITOR=nano sudoedit /etc/hosts",
+        "desc": "Elige el editor para esta vez."
+      },
+      {
+        "cmd": "sudoedit -u www-data /var/www/html/index.html",
+        "desc": "Edita con los permisos de www-data en vez de los de root."
+      }
+    ],
+    "security": "En sudoers, darle a alguien sudo vim es darle root, porque desde vim se abre una shell; con sudoedit y la ruta exacta puede cambiar ese archivo y nada más, siempre que el archivo no defina a su vez qué se ejecuta como root."
+  },
+  {
+    "id": "pip3",
+    "category": "paquetes",
+    "level": "básico",
+    "clues": [
+      "Instala bibliotecas de un lenguaje de programación desde PyPI.",
+      "Con -r lee la lista de un requirements.txt, y conviene usarlo adentro de un entorno virtual.",
+      "Su nombre termina con la versión mayor del lenguaje de la serpiente."
+    ],
+    "summary": "Instala y administra paquetes de Python.",
+    "explanation": "pip3 instala, actualiza y quita paquetes de Python. Baja todo de PyPI, el repositorio público, junto con sus dependencias. En las distribuciones actuales se niega a instalar en el Python del sistema, con el error externally-managed-environment, porque podría romper herramientas de la distribución: la salida correcta es crear un entorno con python3 -m venv y trabajar ahí.",
+    "examples": [
+      {
+        "cmd": "pip3 install -r requirements.txt",
+        "desc": "Instala todo lo que pide un proyecto; hacelo adentro de su entorno virtual."
+      },
+      {
+        "cmd": "pip3 list --outdated",
+        "desc": "Lista los paquetes que tienen una versión más nueva."
+      },
+      {
+        "cmd": "pip3 show requests",
+        "desc": "Muestra la versión de un paquete instalado, de qué depende y dónde está."
+      }
+    ],
+    "security": "Cualquiera puede publicar en PyPI, y hay paquetes con nombres casi iguales a los conocidos que roban claves al instalarse: copiá el nombre de la documentación oficial, fijá versiones y en producción usá --require-hashes."
+  },
+  {
+    "id": "ssh-add",
+    "category": "seguridad",
+    "level": "intermedio",
+    "clues": [
+      "Le entrega tus claves a un programa que las recuerda, para no escribir la frase cada vez.",
+      "Con -l ves cuáles tiene cargadas, con -d sacás una y con -t les ponés vencimiento.",
+      "Es el compañero de ssh-agent, y su segunda parte significa «agregar» en inglés."
+    ],
+    "summary": "Carga claves privadas en el agente de SSH.",
+    "explanation": "ssh-add carga claves privadas en ssh-agent, un proceso que las guarda en memoria y firma por vos. Escribís la frase de la clave una sola vez, y ssh, git o scp la usan desde ahí. Sin argumentos carga las de ~/.ssh con los nombres habituales, como id_ed25519. Si te dice que no puede conectarse al agente, falta arrancarlo con eval \"$(ssh-agent)\".",
+    "examples": [
+      {
+        "cmd": "ssh-add -t 1h ~/.ssh/id_ed25519",
+        "desc": "Carga una clave por una hora; después el agente la olvida."
+      },
+      {
+        "cmd": "ssh-add -l",
+        "desc": "Lista las claves cargadas, con su huella."
+      },
+      {
+        "cmd": "ssh-add -D",
+        "desc": "Saca todas las claves del agente, por ejemplo antes de prestar el equipo."
+      }
+    ],
+    "security": "No actives ForwardAgent hacia servidores en los que no confiás: quien tenga root ahí puede usar tu agente para entrar a otros equipos como si fueras vos mientras estás conectado. Si lo necesitás, cargá la clave con -c, que te pide confirmación en cada uso."
+  },
+  {
+    "id": "which",
+    "category": "sistema",
+    "level": "básico",
+    "clues": [
+      "Te dice qué archivo se ejecuta cuando escribís un comando.",
+      "Lo busca en los directorios del PATH, en orden, y muestra el primero; con -a los muestra todos.",
+      "Su nombre es «cuál» en inglés."
+    ],
+    "summary": "Muestra la ruta del programa que correría un comando.",
+    "explanation": "which recorre los directorios de la variable PATH y te muestra la ruta del programa que correría. Sirve para descubrir que tenés dos versiones de Python y se usa la que no esperabas. En bash no ve alias, funciones ni comandos internos: para eso está type, que es parte del shell, o command -v, que es lo recomendado en scripts.",
+    "examples": [
+      {
+        "cmd": "which python3",
+        "desc": "Muestra qué Python se ejecuta."
+      },
+      {
+        "cmd": "which -a python3",
+        "desc": "Muestra todos los que hay en el PATH, en el orden en que se buscan."
+      },
+      {
+        "cmd": "ls -l \"$(which python3)\"",
+        "desc": "Sigue la pista un paso más: muestra si es un enlace y a dónde apunta."
+      }
+    ],
+    "security": "Si te muestra un comando del sistema en un lugar raro, como /tmp o tu carpeta personal, hay un programa con el mismo nombre antes en el PATH: por eso nunca agregues a esa variable el directorio actual ni uno donde escriban otros."
+  },
+  {
+    "id": "zstd",
+    "category": "archivos",
+    "level": "intermedio",
+    "clues": [
+      "Comprime archivos muy rápido, con un nivel que elegís de 1 a 19.",
+      "Agrega la extensión .zst y, a diferencia de gzip, deja el original en su lugar.",
+      "Lo publicó Facebook, y su nombre es la forma corta de «Zstandard»."
+    ],
+    "summary": "Comprime y descomprime archivos.",
+    "explanation": "zstd comprime un archivo o lo que recibe por un pipe, y en general descomprime mucho más rápido que gzip con un resultado más chico. El nivel por defecto es 3; con -19 comprime más y tarda más, y con -T0 usa todos los núcleos. Para una carpeta se combina con tar, que lo entiende con la opción --zstd. Arch usa este formato en sus paquetes.",
+    "examples": [
+      {
+        "cmd": "zstd -T0 respaldo.tar",
+        "desc": "Crea respaldo.tar.zst usando todos los núcleos."
+      },
+      {
+        "cmd": "zstd -d respaldo.tar.zst",
+        "desc": "Lo descomprime."
+      },
+      {
+        "cmd": "zstd -l respaldo.tar.zst",
+        "desc": "Muestra cuánto ocupa comprimido y descomprimido, sin abrirlo."
+      }
+    ],
+    "security": "Comprimir no protege nada: cualquiera que tenga el archivo lo abre, así que si lleva datos sensibles cifralo después. Y antes de descomprimir algo que te mandaron mirá con -l cuánto va a ocupar, porque un archivo chico puede llenarte el disco."
+  },
+  {
+    "id": "yara",
+    "category": "seguridad",
+    "level": "avanzado",
+    "clues": [
+      "Busca patrones en archivos para reconocer familias de malware.",
+      "Las reglas se escriben en un lenguaje propio, con textos, bytes en hexadecimal y una condición.",
+      "Nació en VirusTotal, y se escribe como un nombre de mujer."
+    ],
+    "summary": "Reconoce archivos con reglas que describen patrones.",
+    "explanation": "yara compara archivos o procesos en memoria contra reglas que describen qué cadenas o bytes tienen y en qué combinación. Una regla bien escrita reconoce variantes de una misma familia aunque cambie el hash. La usan los equipos de respuesta a incidentes para buscar en muchos equipos lo que encontraron en uno. Su sucesora, YARA-X, reescribe el motor en Rust.",
+    "examples": [
+      {
+        "cmd": "yara reglas.yar muestra.bin",
+        "desc": "Dice qué reglas coinciden con el archivo."
+      },
+      {
+        "cmd": "yara -r reglas.yar ~/Descargas",
+        "desc": "Recorre una carpeta y todo lo que tiene adentro."
+      },
+      {
+        "cmd": "yara -s reglas.yar muestra.bin",
+        "desc": "Muestra además qué cadenas coincidieron y en qué posición."
+      }
+    ],
+    "security": "Una coincidencia es un indicio y no una condena: probá tus reglas contra archivos limpios antes de confiar en ellas, y analizá las muestras en una máquina aislada, porque yara no las ejecuta pero vos podés hacerlo sin querer."
+  },
+  {
+    "id": "sleep",
+    "category": "procesos",
+    "level": "básico",
+    "clues": [
+      "No hace nada durante el tiempo que le pidas, y después termina.",
+      "Acepta segundos, o un número seguido de m, h o d.",
+      "Es la pausa de los scripts, y su nombre es «dormir» en inglés."
+    ],
+    "summary": "Espera un tiempo y termina.",
+    "explanation": "sleep espera y termina: eso es todo. En un script sirve para dar tiempo entre un intento y otro, o para no golpear un servidor en un bucle. El proceso no gasta CPU mientras espera, porque el kernel lo deja dormido hasta que se cumple el plazo. En la versión de GNU podés usar decimales y sumar valores, como en sleep 1m 30s.",
+    "examples": [
+      {
+        "cmd": "sleep 5 && date",
+        "desc": "Espera cinco segundos y después corre el otro comando."
+      },
+      {
+        "cmd": "until curl -sf http://localhost:8080/health; do sleep 2; done",
+        "desc": "Espera a que un servicio responda, con dos segundos entre intentos."
+      },
+      {
+        "cmd": "sleep 25m && notify-send \"A descansar\"",
+        "desc": "Te avisa en el escritorio cuando pasaron 25 minutos."
+      }
+    ],
+    "security": "Una espera fija no sincroniza nada: si un paso depende de otro, esperá a que se cumpla la condición, con un tope de intentos, porque el día que tarde más de lo previsto el sistema queda configurado a medias.",
+    "book": {
+      "chapter": 3,
+      "title": "Programa, proceso, thread"
+    }
+  },
+  {
+    "id": "findmnt",
+    "category": "sistema",
+    "level": "intermedio",
+    "clues": [
+      "Muestra qué hay montado y dónde, en forma de árbol.",
+      "Le pasás un archivo con -T y te dice en qué disco está; con --verify revisa /etc/fstab.",
+      "Su nombre junta «encontrar» en inglés con la abreviatura de «montaje»."
+    ],
+    "summary": "Lista y busca sistemas de archivos montados.",
+    "explanation": "findmnt lista los sistemas de archivos montados con su origen, su tipo y sus opciones, en una salida más clara que la de mount. Con -T le preguntás en cuál está un archivo cualquiera, y con --verify controla que /etc/fstab esté bien escrito antes de que te enteres en el próximo arranque. Viene en util-linux, así que está en casi todas las distribuciones.",
+    "examples": [
+      {
+        "cmd": "findmnt",
+        "desc": "Muestra todo lo montado como un árbol."
+      },
+      {
+        "cmd": "findmnt -T ~/Documentos",
+        "desc": "Dice en qué disco está esa carpeta y con qué opciones."
+      },
+      {
+        "cmd": "sudo findmnt --verify",
+        "desc": "Revisa /etc/fstab y avisa de errores sin montar nada."
+      }
+    ],
+    "security": "Mirá las opciones de /tmp, /home y los discos externos: nosuid y nodev impiden que un archivo puesto ahí sirva para escalar privilegios, y noexec frena binarios, aunque no los scripts que se le pasan a un intérprete.",
+    "book": {
+      "chapter": 5,
+      "title": "Todo es un archivo"
+    }
+  },
+  {
+    "id": "printf",
+    "category": "texto",
+    "level": "intermedio",
+    "clues": [
+      "Imprime texto con formato: le decís dónde va cada dato y cómo se escribe.",
+      "Usa marcas como %s para texto y %05d para números con ceros adelante, y no agrega el salto de línea si no lo pedís.",
+      "Se llama igual que una función muy conocida de C."
+    ],
+    "summary": "Imprime texto con formato.",
+    "explanation": "printf toma una plantilla y completa cada marca con un argumento: %s es texto, %d un entero y %x un hexadecimal. Si hay más argumentos que marcas repite la plantilla, y así con una línea armás una lista. Se comporta casi igual en todos los shells, y por eso en scripts conviene más que echo.",
+    "examples": [
+      {
+        "cmd": "printf '%s\\n' *.txt",
+        "desc": "Imprime un nombre por línea, aunque alguno tenga espacios."
+      },
+      {
+        "cmd": "printf '%03d\\n' 7",
+        "desc": "Completa con ceros a la izquierda: 007."
+      },
+      {
+        "cmd": "printf '%s' \"$TOKEN\" | sha256sum",
+        "desc": "Calcula el hash del valor exacto, sin el salto de línea que agregaría echo."
+      }
+    ],
+    "security": "Nunca uses un dato ajeno como plantilla, como en printf \"$nombre\": si trae un % o una barra invertida, cambia lo que se imprime. Escribí siempre printf '%s' \"$nombre\".",
+    "book": {
+      "chapter": 7,
+      "title": "Una request no es magia"
+    }
+  },
+  {
+    "id": "route",
+    "category": "redes",
+    "level": "básico",
+    "clues": [
+      "Muestra por dónde sale cada paquete según su destino.",
+      "Con -n deja las direcciones en números; la línea que empieza con 0.0.0.0 es la puerta de enlace.",
+      "Es de net-tools, el paquete viejo que ip reemplazó, y su nombre es «ruta» en inglés."
+    ],
+    "summary": "Muestra y cambia la tabla de rutas.",
+    "explanation": "route muestra y cambia la tabla de rutas del kernel, que decide a qué interfaz y a qué puerta de enlace va cada paquete. Es del mismo paquete que ifconfig y netstat, que muchas distribuciones ya no instalan por defecto: hoy se usa ip route. Conviene reconocerlo igual, porque aparece en documentación vieja y en sistemas embebidos, y en Windows hay uno parecido, route print.",
+    "examples": [
+      {
+        "cmd": "route -n",
+        "desc": "Muestra la tabla de rutas con direcciones en números, sin consultar el DNS."
+      },
+      {
+        "cmd": "route -n | grep '^0.0.0.0'",
+        "desc": "Muestra solo la ruta por defecto, la que sale a internet."
+      },
+      {
+        "cmd": "sudo route add -net 198.51.100.0 netmask 255.255.255.0 gw 192.0.2.1",
+        "desc": "Agrega una ruta hasta el próximo reinicio: a esa red se llega por 192.0.2.1."
+      }
+    ],
+    "security": "Una ruta que no pusiste vos desvía tu tráfico por otro equipo, y eso lo hace una VPN pero también un atacante: si ves una que no esperabas, revisá con ip route show table all, porque route muestra solo la tabla principal."
+  },
+  {
+    "id": "lsattr",
+    "category": "permisos",
+    "level": "intermedio",
+    "clues": [
+      "Muestra unas marcas de los archivos que ls no te enseña.",
+      "Una i quiere decir que ni root puede cambiarlo ni borrarlo; una a, que solo se le puede agregar al final.",
+      "Lee lo que chattr escribe, y empieza igual que el comando para listar."
+    ],
+    "summary": "Lista los atributos especiales de los archivos.",
+    "explanation": "lsattr lista los atributos que el sistema de archivos guarda además de los permisos, los que se ponen y se sacan con chattr. Explica casos que parecen imposibles: un archivo que root no puede borrar suele tener la i de inmutable. Funciona en ext4, y en parte en otros como Btrfs y XFS. La e que vas a ver casi siempre es normal: dice cómo está guardado el archivo en el disco.",
+    "examples": [
+      {
+        "cmd": "lsattr /etc/resolv.conf",
+        "desc": "Muestra las marcas de un archivo, útil cuando algo no te deja editarlo."
+      },
+      {
+        "cmd": "lsattr -d /etc",
+        "desc": "Muestra las marcas del directorio y no las de su contenido."
+      },
+      {
+        "cmd": "sudo lsattr -R /etc 2>/dev/null | grep '^....i'",
+        "desc": "Busca archivos inmutables en /etc."
+      }
+    ],
+    "security": "Un archivo inmutable que vos no marcaste merece una mirada: algunos intrusos usan chattr +i para que no puedas borrar su acceso, por ejemplo en authorized_keys o en una tarea de cron."
+  },
+  {
+    "id": "buildah",
+    "category": "contenedores",
+    "level": "avanzado",
+    "clues": [
+      "Construye imágenes de contenedores sin un servicio corriendo de fondo.",
+      "Puede leer un Dockerfile o armar la imagen paso a paso con from, run, copy y commit.",
+      "Es del mismo grupo que podman y skopeo, y suena a «constructor» en inglés dicho con acento de Boston."
+    ],
+    "summary": "Construye imágenes de contenedores sin daemon.",
+    "explanation": "buildah arma imágenes en el formato estándar OCI sin depender de un daemon y sin necesitar root. Con build usa un Dockerfile como siempre; su modo propio es por pasos: from abre un contenedor de trabajo, run y copy lo modifican y commit lo guarda como imagen. Cada paso es un comando del shell, así que podés usar variables y bucles. podman build usa su código por dentro.",
+    "examples": [
+      {
+        "cmd": "buildah build -t miapp:1.0 .",
+        "desc": "Construye la imagen con el Dockerfile o Containerfile de la carpeta."
+      },
+      {
+        "cmd": "buildah from docker.io/library/debian:stable-slim",
+        "desc": "Abre un contenedor de trabajo a partir de esa imagen e imprime su nombre."
+      },
+      {
+        "cmd": "buildah images",
+        "desc": "Lista las imágenes que tenés guardadas."
+      }
+    ],
+    "security": "Como no necesita root ni el socket de Docker, un runner de CI puede construir imágenes sin tener el control del equipo entero. No pases secretos con --build-arg, porque quedan en el historial de la imagen: usá --secret."
+  },
+  {
+    "id": "ncdu",
+    "category": "archivos",
+    "level": "básico",
+    "clues": [
+      "Te muestra qué carpetas se comen el disco, en una pantalla que recorrés con las flechas.",
+      "Primero mide todo y después lista del más pesado al más liviano; con la tecla d borrás lo que tengas seleccionado.",
+      "Es du con una interfaz de ncurses, y de ahí sale su nombre."
+    ],
+    "summary": "Explora el uso de disco de forma interactiva.",
+    "explanation": "ncdu mide cuánto ocupa cada carpeta y te deja navegar el resultado: Enter entra, la flecha izquierda vuelve y las barras muestran la proporción. Hace lo mismo que du, sin repetir el comando en cada nivel. Con -x no sale del sistema de archivos donde empezó, así que al revisar / no se mete en otros discos ni en /proc.",
+    "examples": [
+      {
+        "cmd": "ncdu ~",
+        "desc": "Mide tu carpeta personal y la abre para recorrerla."
+      },
+      {
+        "cmd": "sudo ncdu -x /",
+        "desc": "Revisa el disco del sistema sin entrar en otros discos montados."
+      },
+      {
+        "cmd": "ncdu -r /var/log",
+        "desc": "Abre en modo solo lectura: no deja borrar nada desde la pantalla."
+      }
+    ],
+    "security": "La tecla d borra de verdad, sin papelera: cuando lo corras con sudo agregá -r, que desactiva el borrado, y antes de eliminar algo fijate que no sea de un servicio que está corriendo."
+  },
+  {
+    "id": "john",
+    "category": "seguridad",
+    "level": "intermedio",
+    "clues": [
+      "Prueba contraseñas contra sus hashes para encontrar las débiles.",
+      "Primero usa los datos de la cuenta, después una lista de palabras y al final todas las combinaciones.",
+      "Su nombre completo termina en «the Ripper», como el apodo en inglés de un asesino de Londres."
+    ],
+    "summary": "Encuentra contraseñas débiles a partir de sus hashes.",
+    "explanation": "john, o John the Ripper, toma un archivo con hashes y prueba candidatos hasta que alguno coincide. Reconoce muchos formatos, y su versión ampliada trae herramientas como zip2john, para probar también archivos protegidos. En tus sistemas sirve para saber qué contraseñas no aguantarían un robo de la base. Su par, hashcat, está pensado para la placa de video.",
+    "examples": [
+      {
+        "cmd": "john --wordlist=palabras.txt hashes.txt",
+        "desc": "Prueba cada palabra de una lista contra los hashes."
+      },
+      {
+        "cmd": "john --show hashes.txt",
+        "desc": "Muestra las contraseñas que ya encontró."
+      },
+      {
+        "cmd": "john --test",
+        "desc": "Mide cuántos intentos por segundo hace tu equipo con cada formato."
+      }
+    ],
+    "security": "Usalo solo con hashes de tus sistemas o con autorización, y al terminar borrá el archivo john.pot, porque guarda en texto plano las contraseñas que encontró."
+  },
+  {
+    "id": "cargo",
+    "category": "paquetes",
+    "level": "intermedio",
+    "clues": [
+      "Compila proyectos en Rust y baja sus dependencias.",
+      "Con new arma un proyecto, con build lo compila y con test corre las pruebas; las dependencias van en un archivo .toml.",
+      "Su nombre es «carga» en inglés, la de un barco o un avión."
+    ],
+    "summary": "Gestor de paquetes y herramienta de compilación de Rust.",
+    "explanation": "cargo lee Cargo.toml, baja las dependencias de crates.io, compila todo y deja anotadas las versiones exactas en Cargo.lock. También instala programas: cargo install compila una herramienta desde su código y la deja en ~/.cargo/bin. Para distribuir se compila con --release, que tarda más y da un binario mucho más rápido.",
+    "examples": [
+      {
+        "cmd": "cargo new saludo",
+        "desc": "Crea la carpeta de un proyecto nuevo, lista para compilar."
+      },
+      {
+        "cmd": "cargo build --release",
+        "desc": "Compila la versión optimizada y la deja en target/release."
+      },
+      {
+        "cmd": "cargo tree -i serde",
+        "desc": "Muestra qué dependencias traen serde a tu proyecto."
+      }
+    ],
+    "security": "Compilar una dependencia ya ejecuta su código, porque puede traer un script build.rs o macros: revisá qué agregás, guardá Cargo.lock en el repositorio y usá cargo audit, que se instala aparte y compara tus versiones con las vulnerabilidades conocidas."
+  },
+  {
+    "id": "hostname",
+    "category": "sistema",
+    "level": "básico",
+    "clues": [
+      "Te dice cómo se llama el equipo en el que estás.",
+      "Con -I muestra además sus direcciones IP, y con -f el nombre completo, con el dominio.",
+      "Su nombre junta «equipo» y «nombre» en inglés."
+    ],
+    "summary": "Muestra el nombre del equipo.",
+    "explanation": "hostname muestra el nombre del equipo, el que aparece en el prompt y en los logs. También puede cambiarlo, pero solo hasta el próximo reinicio: para dejarlo fijo, en sistemas con systemd se usa hostnamectl. Con -I, en mayúscula, lista las IP del equipo sin tener que buscarlas en la salida de ip addr.",
+    "examples": [
+      {
+        "cmd": "hostname",
+        "desc": "Muestra el nombre del equipo."
+      },
+      {
+        "cmd": "hostname -I",
+        "desc": "Lista las direcciones IP del equipo, separadas por espacios."
+      },
+      {
+        "cmd": "hostname -f",
+        "desc": "Muestra el nombre completo, con el dominio, si está configurado."
+      }
+    ],
+    "security": "Un nombre como srv-pagos-prod le cuenta a cualquiera para qué sirve ese equipo, y ese nombre sale en correos, certificados y pedidos de DHCP: elegí uno que te sirva a vos sin describir lo que guarda.",
+    "book": {
+      "chapter": 8,
+      "title": "Un contenedor no es una VM"
+    }
+  },
+  {
+    "id": "iconv",
+    "category": "texto",
+    "level": "intermedio",
+    "clues": [
+      "Convierte un archivo de texto de una codificación a otra.",
+      "Con -f decís en cuál está y con -t en cuál lo querés, por ejemplo de ISO-8859-1 a UTF-8.",
+      "Lo usás cuando las eñes y los acentos salen como símbolos raros, y su nombre termina con las primeras letras de «conversión»."
+    ],
+    "summary": "Convierte texto entre codificaciones.",
+    "explanation": "iconv lee texto en una codificación y lo escribe en otra. Lo necesitás cuando un archivo viejo muestra símbolos raros donde iba una ñ: está guardado en una codificación y el programa lo lee como si fuera otra. Con -l lista todas las que conoce. Si un carácter no existe en el destino se detiene con un error, salvo que agregues //TRANSLIT para que busque uno parecido.",
+    "examples": [
+      {
+        "cmd": "iconv -f WINDOWS-1252 -t UTF-8 viejo.csv > nuevo.csv",
+        "desc": "Pasa a UTF-8 un archivo exportado desde un Windows viejo."
+      },
+      {
+        "cmd": "iconv -f UTF-8 -t ASCII//TRANSLIT nombres.txt",
+        "desc": "Saca los acentos: busca para cada letra la más parecida en ASCII."
+      },
+      {
+        "cmd": "iconv -f UTF-8 -t UTF-8 datos.txt > /dev/null",
+        "desc": "No cambia nada, pero falla si el archivo tiene bytes que no son UTF-8 válido."
+      }
+    ],
+    "security": "Validá la codificación de un texto que viene de afuera antes de filtrarlo, no después: un filtro que lo lee en una codificación puede dejar pasar caracteres que aparecen recién al convertirlo."
+  },
+  {
+    "id": "nice",
+    "category": "procesos",
+    "level": "intermedio",
+    "clues": [
+      "Arranca un programa con menos prioridad, para que no moleste al resto.",
+      "La escala va de -20, el más egoísta, a 19, el que siempre cede el paso.",
+      "Su nombre es «amable» en inglés."
+    ],
+    "summary": "Lanza un comando con otra prioridad de CPU.",
+    "explanation": "nice lanza un comando con otra prioridad de CPU: cuanto más alto el número, más cede el proceso. Solo se nota cuando hay otros compitiendo; si el equipo está libre, corre a toda velocidad. Sin -n suma 10. Cualquiera puede bajar la prioridad de lo suyo, pero para subirla hace falta root. Si el proceso ya está corriendo, se cambia con renice.",
+    "examples": [
+      {
+        "cmd": "nice -n 19 tar -czf respaldo.tar.gz ~/Documentos",
+        "desc": "Comprime un respaldo sin frenar lo que estás haciendo."
+      },
+      {
+        "cmd": "nice",
+        "desc": "Sin argumentos muestra la prioridad de tu shell, que suele ser 0."
+      },
+      {
+        "cmd": "nice -n 10 ionice -c 3 rsync -a ~/Fotos/ /mnt/disco/Fotos/",
+        "desc": "Cede la CPU y también el disco: ionice -c 3 pide usarlo solo cuando está libre."
+      }
+    ],
+    "security": "La prioridad no es un límite: un proceso con el valor más amable igual puede llenar la memoria. Para acotar algo en lo que no confiás usá los límites de systemd, como MemoryMax y CPUQuota.",
+    "book": {
+      "chapter": 3,
+      "title": "Programa, proceso, thread"
+    }
+  },
+  {
+    "id": "shuf",
+    "category": "texto",
+    "level": "básico",
+    "clues": [
+      "Mezcla líneas al azar.",
+      "Con -n elegís cuántas sacar y con -i 1-100 sortea números de un rango.",
+      "Su nombre abrevia la palabra en inglés para «barajar»."
+    ],
+    "summary": "Mezcla líneas o números al azar.",
+    "explanation": "shuf lee líneas y las devuelve en un orden al azar, cada una una sola vez. Con -n corta después de esa cantidad, así que sirve para un sorteo o para tomar una muestra de un archivo enorme; con -e mezcla sus argumentos y con -r puede repetir. sort -R parece lo mismo, pero deja juntas las líneas iguales.",
+    "examples": [
+      {
+        "cmd": "shuf -n 1 participantes.txt",
+        "desc": "Elige una línea al azar."
+      },
+      {
+        "cmd": "shuf -i 1-6 -n 1",
+        "desc": "Tira un dado."
+      },
+      {
+        "cmd": "shuf -n 1000 datos.csv > muestra.csv",
+        "desc": "Arma una muestra de mil líneas para probar sin usar el archivo entero."
+      }
+    ],
+    "security": "No lo uses para crear claves ni tokens: su azar sale de un generador interno que arranca con poca entropía. Para eso están openssl rand y los gestores de contraseñas."
+  },
+  {
+    "id": "ausearch",
+    "category": "seguridad",
+    "level": "avanzado",
+    "clues": [
+      "Busca en los registros de auditoría del kernel.",
+      "Filtra por clave con -k, por archivo con -f y por tiempo con -ts; con -i traduce los números a nombres.",
+      "Es del mismo paquete que auditctl, y su nombre termina con «buscar» en inglés."
+    ],
+    "summary": "Busca eventos en los registros de auditd.",
+    "explanation": "ausearch lee /var/log/audit/audit.log y junta las líneas que pertenecen a un mismo evento, que auditd escribe por separado. Las reglas que definís con auditctl pueden llevar una clave, y con -k recuperás todo lo que disparó esa regla. El formato crudo es difícil de leer: con -i convierte usuarios, llamadas al sistema y fechas en algo legible. Para resúmenes está aureport.",
+    "examples": [
+      {
+        "cmd": "sudo ausearch -k cambios-ssh -i",
+        "desc": "Muestra lo que registró la regla con esa clave, con los números traducidos."
+      },
+      {
+        "cmd": "sudo ausearch -m USER_LOGIN -sv no -ts today -i",
+        "desc": "Muestra los inicios de sesión fallidos de hoy."
+      },
+      {
+        "cmd": "sudo ausearch -f /etc/passwd -ts recent",
+        "desc": "Lista los eventos sobre ese archivo en los últimos diez minutos."
+      }
+    ],
+    "security": "Mandá los registros de auditoría a otro equipo: quien consigue root puede parar auditd o editar el archivo, y entonces ausearch te muestra solo lo que el intruso dejó."
+  },
+  {
+    "id": "realpath",
+    "category": "archivos",
+    "level": "intermedio",
+    "clues": [
+      "Te da la ruta verdadera de un archivo, completa y sin vueltas.",
+      "Resuelve los enlaces simbólicos y los .. de una ruta, y la deja absoluta.",
+      "Su nombre junta «real» y «ruta» en inglés; readlink -f da casi lo mismo."
+    ],
+    "summary": "Muestra la ruta absoluta y sin enlaces de un archivo.",
+    "explanation": "realpath convierte cualquier ruta en la absoluta y canónica: sin enlaces simbólicos, sin . ni .. y sin barras repetidas. Lo usás en scripts para saber dónde está un archivo de verdad o para comparar si dos rutas son el mismo lugar. Con --relative-to te da el camino desde un directorio hasta otro, y con -s ordena la ruta sin seguir los enlaces.",
+    "examples": [
+      {
+        "cmd": "realpath /bin/sh",
+        "desc": "Muestra qué shell hay detrás de /bin/sh, que en Debian es dash."
+      },
+      {
+        "cmd": "realpath --relative-to=/etc /usr/share/doc",
+        "desc": "Imprime cómo llegar de un directorio a otro: ../usr/share/doc."
+      },
+      {
+        "cmd": "realpath -e notas.txt",
+        "desc": "Falla si el archivo no existe, útil para validar antes de seguir."
+      }
+    ],
+    "security": "Para controlar que una ruta que te pasan quede adentro de una carpeta, compará la que devuelve realpath y no la escrita, porque un .. o un enlace pueden llevar a /etc. Contra alguien que escribe en ese directorio no alcanza: puede cambiar el enlace entre tu control y el uso.",
+    "book": {
+      "chapter": 12,
+      "title": "La experiencia se demuestra"
+    }
+  },
+  {
+    "id": "arping",
+    "category": "redes",
+    "level": "intermedio",
+    "clues": [
+      "Le pregunta a un equipo de tu red local si está, sin usar ICMP.",
+      "Trabaja un piso más abajo que IP: manda pedidos ARP y muestra la dirección MAC de quien contesta.",
+      "Es el comando que mide si un equipo responde, con dos letras más adelante."
+    ],
+    "summary": "Comprueba si un equipo de la red local responde por ARP.",
+    "explanation": "arping manda un pedido ARP, la pregunta que hace un equipo para saber qué placa de red tiene una dirección IP, y muestra la respuesta con su MAC. Como ARP no sale de la red local sirve solo para equipos del mismo segmento, y funciona aunque el otro tenga bloqueado el ping. Hay dos versiones, la de iputils y la de Thomas Habets, con algunas opciones distintas.",
+    "examples": [
+      {
+        "cmd": "sudo arping -c 3 -I eth0 192.0.2.1",
+        "desc": "Manda tres pedidos por esa interfaz y muestra la MAC que contesta."
+      },
+      {
+        "cmd": "sudo arping -f -I eth0 192.0.2.1",
+        "desc": "En la versión de iputils, termina apenas recibe la primera respuesta."
+      },
+      {
+        "cmd": "sudo arping -D -c 2 -I eth0 192.0.2.50",
+        "desc": "En la versión de iputils, revisa si alguien ya usa esa IP antes de asignarla."
+      }
+    ],
+    "security": "Si una misma IP contesta con dos MAC distintas, hay un conflicto de direcciones o alguien haciéndose pasar por otro equipo: compará la MAC con la que muestra ip neigh y con la que figura en la etiqueta del router."
+  },
+  {
+    "id": "lspci",
+    "category": "sistema",
+    "level": "básico",
+    "clues": [
+      "Lista las placas y los chips conectados adentro del equipo.",
+      "Lo usás para saber qué placa de video o de red tenés; con -k ves también qué driver usa cada una.",
+      "Es como lsusb, pero para las placas que van en la motherboard."
+    ],
+    "summary": "Lista los dispositivos PCI.",
+    "explanation": "lspci recorre el bus PCI y muestra cada dispositivo: video, red, sonido, discos NVMe. Es lo primero que mirás cuando algo no funciona después de instalar Linux, porque con -nn te da el par de números que identifica al chip y con eso encontrás el driver. Los nombres salen de una base local que se actualiza con update-pciids.",
+    "examples": [
+      {
+        "cmd": "lspci",
+        "desc": "Lista todos los dispositivos, uno por línea."
+      },
+      {
+        "cmd": "lspci -k",
+        "desc": "Suma qué driver usa cada uno y qué módulos podrían manejarlo."
+      },
+      {
+        "cmd": "lspci -nn | grep -i -e vga -e network",
+        "desc": "Filtra la placa de video y la de Wi-Fi, con su identificador entre corchetes."
+      }
+    ],
+    "security": "En una máquina virtual también delata el entorno, porque aparecen dispositivos de VirtualBox, VMware o QEMU: es una de las cosas que mira un malware para no mostrarse en un laboratorio de análisis."
+  },
+  {
+    "id": "newgrp",
+    "category": "permisos",
+    "level": "intermedio",
+    "clues": [
+      "Abre un shell con otro grupo como principal.",
+      "Se usa justo después de que te agregan a un grupo, para probarlo sin cerrar la sesión.",
+      "Su nombre abrevia «grupo nuevo» en inglés."
+    ],
+    "summary": "Abre un shell con otro grupo principal.",
+    "explanation": "newgrp lanza un shell en el que tu grupo principal pasa a ser el que le digas. Los grupos se leen al iniciar sesión, así que después de un usermod -aG tu terminal sigue con la lista vieja: con newgrp tenés una con el grupo nuevo, solo en esa ventana. También cambia con qué grupo nacen los archivos que crees ahí. Con exit volvés al shell de antes.",
+    "examples": [
+      {
+        "cmd": "newgrp docker",
+        "desc": "Te da un shell con el grupo docker recién asignado, sin cerrar la sesión."
+      },
+      {
+        "cmd": "newgrp www-data",
+        "desc": "Los archivos que crees en ese shell nacen con el grupo www-data."
+      },
+      {
+        "cmd": "newgrp",
+        "desc": "Sin nombre, vuelve a tu grupo principal de siempre en un shell nuevo."
+      }
+    ],
+    "security": "Un grupo puede tener una contraseña, que newgrp le pide a quien no es miembro, pero es una clave compartida que nadie rota: agregá a cada persona con usermod -aG en vez de definir una con gpasswd."
+  },
+  {
+    "id": "semgrep",
+    "category": "seguridad",
+    "level": "intermedio",
+    "clues": [
+      "Busca errores de seguridad en el código fuente sin ejecutarlo.",
+      "Sus reglas se parecen al código que buscan, con ... donde puede ir cualquier cosa.",
+      "Le suma «semántico» al nombre del buscador de texto más usado."
+    ],
+    "summary": "Analiza código con reglas que se parecen al código.",
+    "explanation": "semgrep analiza código con reglas que se escriben casi como el código mismo: una que busca eval($X) encuentra cualquier llamada a eval, sin importar los espacios ni cómo se llame la variable. Entiende la estructura del lenguaje, y por eso no se confunde con un comentario, como haría grep. Hay reglas listas para muchos lenguajes, y se suele correr en cada pull request.",
+    "examples": [
+      {
+        "cmd": "semgrep scan --config p/python src/",
+        "desc": "Revisa el código con un conjunto de reglas listo para Python."
+      },
+      {
+        "cmd": "semgrep scan -e 'eval($X)' --lang python src/",
+        "desc": "Busca un patrón suelto, sin escribir un archivo de reglas."
+      },
+      {
+        "cmd": "semgrep scan --config p/secrets --metrics=off",
+        "desc": "Busca claves escritas en el código, sin mandar estadísticas de uso."
+      }
+    ],
+    "security": "Que no encuentre nada no dice que el código sea seguro, dice que ninguna regla coincidió. Y antes de usar --config auto leé qué envía: para elegir las reglas consulta a su servidor y necesita las métricas activadas."
+  },
+  {
+    "id": "pidof",
+    "category": "procesos",
+    "level": "básico",
+    "clues": [
+      "Te da el número de proceso de un programa a partir de su nombre.",
+      "Con -s devuelve uno solo, y si no hay ninguno corriendo no imprime nada y termina con error.",
+      "Su nombre se lee «PID de» en inglés."
+    ],
+    "summary": "Muestra el PID de un programa por su nombre.",
+    "explanation": "pidof busca los procesos con ese nombre e imprime sus PID en una línea, separados por espacios. Busca el nombre exacto, a diferencia de pgrep, que acepta un patrón y encuentra también coincidencias parciales. Es cómodo en scripts, para pasarle el resultado a otro comando o para preguntar si algo está corriendo.",
+    "examples": [
+      {
+        "cmd": "pidof sshd",
+        "desc": "Muestra los PID del servidor SSH."
+      },
+      {
+        "cmd": "pidof -s nginx",
+        "desc": "Devuelve un solo PID aunque haya varios procesos."
+      },
+      {
+        "cmd": "pidof -x respaldo.sh",
+        "desc": "Encuentra también scripts, que si no figuran con el nombre de su intérprete."
+      }
+    ],
+    "security": "El nombre de un proceso lo elige quien lo lanza, así que no prueba qué es: antes de confiar en un PID, mirá qué binario corre con sudo readlink sobre /proc/PID/exe."
+  },
+  {
+    "id": "crictl",
+    "category": "contenedores",
+    "level": "avanzado",
+    "clues": [
+      "Mira los contenedores de un nodo de Kubernetes cuando kubectl no alcanza.",
+      "Habla directo con containerd o CRI-O, y sus subcomandos se parecen a los de Docker: ps, logs, exec.",
+      "Su nombre junta las siglas de esa interfaz con la abreviatura de «control»."
+    ],
+    "summary": "Inspecciona contenedores y pods en un nodo de Kubernetes.",
+    "explanation": "crictl habla con el motor de contenedores de un nodo por CRI, la misma interfaz que usa kubelet. Lo necesitás cuando el nodo está mal y la API de Kubernetes no responde: ves qué contenedores hay, sus logs y sus pods desde el propio equipo. Es para diagnosticar y no para crear cosas, porque kubelet puede borrar lo que no reconoce.",
+    "examples": [
+      {
+        "cmd": "sudo crictl ps -a",
+        "desc": "Lista los contenedores del nodo, incluidos los que terminaron."
+      },
+      {
+        "cmd": "sudo crictl pods --name web",
+        "desc": "Lista los pods cuyo nombre coincide con web."
+      },
+      {
+        "cmd": "sudo crictl logs --tail 50 3f1c2a9b7d4e",
+        "desc": "Muestra las últimas 50 líneas de un contenedor, con el ID que da crictl ps."
+      }
+    ],
+    "security": "Quien puede usar el socket de containerd tiene root en ese nodo y llega a los secretos de todos sus pods: dejalo solo para root y entrá a los nodos únicamente para diagnosticar."
+  },
+  {
+    "id": "paste",
+    "category": "texto",
+    "level": "intermedio",
+    "clues": [
+      "Une archivos en paralelo: la línea 1 de uno al lado de la línea 1 del otro.",
+      "Separa las columnas con un tabulador, o con lo que le digas con -d; con -s pone todas las líneas en una sola.",
+      "Hace lo contrario de cut, y su nombre es «pegar» en inglés."
+    ],
+    "summary": "Une líneas de varios archivos en columnas.",
+    "explanation": "paste lee varios archivos a la vez y arma una tabla en la que cada archivo es una columna: cat los pone uno abajo del otro y paste, uno al lado del otro. Con -s convierte una lista vertical en una sola línea, y con -d elegís el separador; juntos sirven para pasarle una lista a un comando que la quiere separada por comas.",
+    "examples": [
+      {
+        "cmd": "paste nombres.txt correos.txt",
+        "desc": "Arma dos columnas, una por archivo."
+      },
+      {
+        "cmd": "cut -d: -f1 /etc/passwd | paste -sd, -",
+        "desc": "Pone todos los usuarios en una sola línea, separados por comas."
+      },
+      {
+        "cmd": "seq 6 | paste - - -",
+        "desc": "Acomoda la lista en tres columnas: cada guion toma una línea."
+      }
+    ],
+    "security": "No controla que los archivos estén alineados: si a uno le falta una línea, todo lo que sigue queda corrido y asociás un dato con la persona equivocada. Compará la cantidad de líneas con wc -l antes de unirlos."
+  },
+  {
+    "id": "blkid",
+    "category": "sistema",
+    "level": "intermedio",
+    "clues": [
+      "Te da el identificador único y el formato de cada partición.",
+      "Lo usás para escribir /etc/fstab con el UUID en vez de /dev/sda1, que puede cambiar.",
+      "Su nombre abrevia «identificador de bloque» en inglés."
+    ],
+    "summary": "Muestra el UUID, la etiqueta y el formato de los discos.",
+    "explanation": "blkid lee el comienzo de cada partición y muestra su UUID, su etiqueta y su sistema de archivos. Los nombres como /dev/sdb1 dependen del orden en que el kernel encuentra los discos; el UUID no cambia, y por eso es lo que conviene poner en /etc/fstab. Correlo con sudo, porque sin permisos puede mostrar datos viejos o nada; lsblk -f da casi lo mismo sin ser root.",
+    "examples": [
+      {
+        "cmd": "sudo blkid",
+        "desc": "Lista todas las particiones que reconoce."
+      },
+      {
+        "cmd": "sudo blkid /dev/sda1",
+        "desc": "Muestra los datos de una sola."
+      },
+      {
+        "cmd": "sudo blkid -s UUID -o value /dev/sda1",
+        "desc": "Imprime solo el UUID, listo para usar en un script."
+      }
+    ],
+    "security": "Si el tipo es crypto_LUKS, la partición está cifrada: revisalo en las notebooks, porque un disco sin cifrar se lee entero conectándolo a otra máquina, sin tu contraseña."
+  },
+  {
+    "id": "gitui",
+    "category": "git",
+    "level": "intermedio",
+    "clues": [
+      "Una interfaz de terminal para preparar commits, ver el historial y manejar ramas con el teclado.",
+      "Está escrita en Rust y se mantiene rápida en repositorios enormes.",
+      "Su nombre le suma las iniciales de «interfaz de usuario» en inglés al del control de versiones."
+    ],
+    "summary": "Interfaz de terminal para git.",
+    "explanation": "gitui muestra en pestañas los cambios, el historial, los archivos y el stash, y deja hacer con una tecla lo que con git lleva varios comandos, como preparar solo una parte de un archivo. Abajo ves qué teclas sirven en cada momento. Es de la misma familia que lazygit, con otro estilo: trabaja en segundo plano para no trabarse con historiales largos.",
+    "examples": [
+      {
+        "cmd": "gitui",
+        "desc": "Abre el repositorio de la carpeta actual."
+      },
+      {
+        "cmd": "gitui -d ~/proyecto",
+        "desc": "Abre otro repositorio sin moverte de carpeta."
+      },
+      {
+        "cmd": "gitui --version",
+        "desc": "Muestra la versión, útil para reportar un error."
+      }
+    ],
+    "security": "Que un commit salga con una tecla no cambia lo que lleva: mirá la lista de archivos preparados antes de confirmar, porque un .env que entró al historial hay que darlo por filtrado y rotar sus claves, aunque lo borres en el commit siguiente."
+  },
+  {
+    "id": "truncate",
+    "category": "archivos",
+    "level": "intermedio",
+    "clues": [
+      "Cambia el tamaño de un archivo: lo achica, lo agranda o lo deja en cero.",
+      "Con -s 0 vacía un log sin borrarlo, y con -s 1G crea un archivo de un giga que casi no ocupa disco.",
+      "Su nombre es el verbo en inglés para «cortar por el final»."
+    ],
+    "summary": "Achica o agranda un archivo a un tamaño exacto.",
+    "explanation": "truncate lleva un archivo al tamaño que le pidas. Si lo achicás, lo que sobra se pierde; si lo agrandás, se completa con ceros que no se escriben en el disco, y queda un archivo que dice medir mucho y ocupa poco. Es la forma de vaciar un log que un programa tiene abierto: si lo borrás, el programa sigue escribiendo en el archivo borrado y el espacio no se libera.",
+    "examples": [
+      {
+        "cmd": "truncate -s 0 app.log",
+        "desc": "Vacía el archivo sin borrarlo ni cambiar sus permisos."
+      },
+      {
+        "cmd": "truncate -s 1G disco.img",
+        "desc": "Crea un archivo de un giga al instante, por ejemplo para una máquina virtual."
+      },
+      {
+        "cmd": "truncate -s -1 notas.txt",
+        "desc": "Le saca el último byte, por ejemplo un salto de línea que sobra."
+      }
+    ],
+    "security": "Vaciar un log también borra la evidencia que tenía: si sospechás de una intrusión, copialo antes fuera del equipo, y para el día a día usá logrotate, que guarda las versiones anteriores."
+  },
+  {
+    "id": "sslscan",
+    "category": "seguridad",
+    "level": "intermedio",
+    "clues": [
+      "Te dice qué versiones de TLS y qué cifrados acepta un servidor.",
+      "Marca en colores lo que está viejo o es débil, y muestra el certificado con su vencimiento.",
+      "Su nombre junta las siglas del protocolo anterior a TLS con «escanear» en inglés."
+    ],
+    "summary": "Revisa qué protocolos y cifrados acepta un servidor TLS.",
+    "explanation": "sslscan se conecta muchas veces a un servidor, cada vez con una versión de TLS o un cifrado distinto, y anota qué acepta. Así ves si todavía admite TLS 1.0, cifrados débiles o un certificado por vencer. A diferencia de los servicios web que hacen lo mismo, corre desde tu equipo y llega también a servidores internos.",
+    "examples": [
+      {
+        "cmd": "sslscan example.com",
+        "desc": "Revisa el puerto 443 de un servidor."
+      },
+      {
+        "cmd": "sslscan --show-certificate example.com:8443",
+        "desc": "Elige otro puerto y muestra el certificado completo."
+      },
+      {
+        "cmd": "sslscan --starttls-smtp mail.example.com:25",
+        "desc": "Revisa el cifrado de un servidor de correo."
+      }
+    ],
+    "security": "Buscá que TLS 1.0 y 1.1 figuren como disabled, porque están en desuso desde 2021; si un cliente viejo te obliga a dejarlos, dale un punto de entrada aparte en vez de bajarle la vara a todos. Escaneá solo servidores tuyos o con permiso."
+  },
+  {
+    "id": "runuser",
+    "category": "permisos",
+    "level": "avanzado",
+    "clues": [
+      "Corre un comando como otro usuario, sin pedir contraseña.",
+      "Solo lo puede usar root, y está pensado para scripts que bajan de privilegios.",
+      "Hace lo mismo que su desde root, y su nombre junta «correr» y «usuario» en inglés."
+    ],
+    "summary": "Ejecuta un comando con la identidad de otro usuario, desde root.",
+    "explanation": "runuser ejecuta un comando con la identidad y los grupos de otro usuario. Como solo funciona si ya sos root, no pide contraseña, y usa su propia configuración de PAM en vez de la de su. Es la herramienta justa para un script de mantenimiento que corre como root y tiene que hacer una parte como postgres o www-data.",
+    "examples": [
+      {
+        "cmd": "sudo runuser -u postgres -- psql -l",
+        "desc": "Lista las bases de datos con el usuario postgres."
+      },
+      {
+        "cmd": "sudo runuser -u www-data -- test -r /etc/shadow || echo \"no puede leerlo\"",
+        "desc": "Comprueba si ese usuario puede leer un archivo."
+      },
+      {
+        "cmd": "sudo runuser -l ana -c 'crontab -l'",
+        "desc": "Abre una sesión de ana, con su entorno, y corre el comando."
+      }
+    ],
+    "security": "Bajar de privilegios sirve si el comando no puede volver a subir: fijate que esa cuenta no tenga sudo sin contraseña, y no uses -l si no necesitás su entorno, porque ejecuta archivos de inicio que esa cuenta puede editar."
+  },
+  {
+    "id": "vmstat",
+    "category": "sistema",
+    "level": "intermedio",
+    "clues": [
+      "Resume en una línea cómo están la memoria, el disco y la CPU.",
+      "Le pasás un número y repite la línea cada tantos segundos; la primera es el promedio desde el arranque.",
+      "Su nombre abrevia «estadísticas de memoria virtual» en inglés."
+    ],
+    "summary": "Muestra estadísticas de memoria, disco y CPU.",
+    "explanation": "vmstat muestra en columnas cuántos procesos esperan CPU, cuánta memoria hay, si el sistema usa swap y en qué se va el tiempo del procesador. Las que más se miran son si y so, lo que entra y sale de swap por segundo: si se mantienen arriba de cero, falta memoria. Un valor alto en wa dice que la CPU está esperando al disco.",
+    "examples": [
+      {
+        "cmd": "vmstat 2 5",
+        "desc": "Toma cinco muestras, una cada dos segundos."
+      },
+      {
+        "cmd": "vmstat -s",
+        "desc": "Lista los contadores de memoria y de CPU, uno por línea."
+      },
+      {
+        "cmd": "vmstat -w 1",
+        "desc": "Repite cada segundo con columnas anchas, más fáciles de leer."
+      }
+    ],
+    "security": "Un procesador al 100 % sostenido en un servidor que debería estar tranquilo puede ser un minero de criptomonedas: vmstat te confirma el síntoma, y con ps aux --sort=-%cpu encontrás qué proceso es."
+  },
+  {
+    "id": "aptitude",
+    "category": "paquetes",
+    "level": "intermedio",
+    "clues": [
+      "Administra paquetes en Debian desde una pantalla completa o desde la línea de comandos.",
+      "Cuando hay un conflicto te propone varias soluciones, y con why te explica por qué está instalado algo.",
+      "Su nombre empieza con las tres letras del gestor de siempre y significa «talento» en inglés."
+    ],
+    "summary": "Gestor de paquetes de Debian con interfaz de pantalla completa.",
+    "explanation": "aptitude usa los mismos repositorios y la misma base que apt, y suma una interfaz de pantalla completa y un buscador muy potente. Se destaca cuando una instalación choca con otra: en vez de rendirse propone soluciones y te deja elegir. No viene instalado por defecto; lo agregás con apt install aptitude.",
+    "examples": [
+      {
+        "cmd": "aptitude why perl",
+        "desc": "Explica qué paquete instalado lo necesita."
+      },
+      {
+        "cmd": "aptitude search '~i!~M'",
+        "desc": "Lista lo que pediste vos: lo instalado, sin lo que entró como dependencia."
+      },
+      {
+        "cmd": "sudo aptitude safe-upgrade",
+        "desc": "Actualiza sin quitar paquetes que estén en uso."
+      }
+    ],
+    "security": "Leé la solución que propone antes de aceptarla: la primera puede ser desinstalar algo que usás, o dejar un paquete sin su actualización de seguridad para evitar el conflicto."
+  },
+  {
+    "id": "envsubst",
+    "category": "texto",
+    "level": "intermedio",
+    "clues": [
+      "Reemplaza variables de entorno adentro de un texto.",
+      "Lee una plantilla con cosas como ${PUERTO} y la escribe con los valores puestos.",
+      "Viene con gettext, y su nombre abrevia «sustituir variables de entorno» en inglés."
+    ],
+    "summary": "Completa una plantilla con variables de entorno.",
+    "explanation": "envsubst copia su entrada a la salida y cambia cada $VARIABLE o ${VARIABLE} por su valor. Se usa mucho para armar archivos de configuración al arrancar un contenedor, a partir de una plantilla. Una variable que no existe se reemplaza por nada, sin avisar; si le pasás una lista, toca solo esas y deja el resto como estaba.",
+    "examples": [
+      {
+        "cmd": "envsubst < app.conf.template > app.conf",
+        "desc": "Escribe la configuración con las variables ya reemplazadas."
+      },
+      {
+        "cmd": "PUERTO=8080 envsubst '${PUERTO}' < nginx.template > nginx.conf",
+        "desc": "Reemplaza solo PUERTO y respeta las variables propias de nginx, como $host."
+      },
+      {
+        "cmd": "envsubst -v '${DB_HOST} ${DB_PORT}'",
+        "desc": "Lista los nombres de las variables que aparecen en ese texto."
+      }
+    ],
+    "security": "Pasale siempre la lista de variables que querés reemplazar: sin ella, una plantilla que escribió otro puede llevarse cualquier secreto del entorno. Si el archivo que sale lleva claves, dejalo en 600 y fuera del repositorio."
+  },
+  {
+    "id": "faillock",
+    "category": "seguridad",
+    "level": "intermedio",
+    "clues": [
+      "Muestra los intentos fallidos de contraseña que terminan bloqueando una cuenta.",
+      "Con --user ves los de alguien y con --reset lo desbloqueás; el límite se configura en /etc/security.",
+      "Su nombre junta «falla» y «bloqueo» en inglés."
+    ],
+    "summary": "Muestra y borra los bloqueos por contraseñas fallidas.",
+    "explanation": "faillock muestra y borra los registros de pam_faillock, el módulo de PAM que bloquea una cuenta después de varios intentos fallidos. Por defecto son tres en quince minutos y el bloqueo dura diez, y se cambia en /etc/security/faillock.conf. En Arch viene activado; en Fedora y RHEL se activa con authselect, y en Debian y Ubuntu hay que agregarlo a la configuración de PAM.",
+    "examples": [
+      {
+        "cmd": "sudo faillock",
+        "desc": "Muestra los intentos fallidos de todos los usuarios."
+      },
+      {
+        "cmd": "sudo faillock --user ana",
+        "desc": "Muestra los de una sola cuenta, con la hora y desde dónde."
+      },
+      {
+        "cmd": "sudo faillock --user ana --reset",
+        "desc": "Borra esos registros y la desbloquea."
+      }
+    ],
+    "security": "El bloqueo también sirve para molestar: alguien que sepa tu usuario puede dejarte afuera fallando a propósito. Por eso conviene que sea corto, y que por SSH se entre con claves y sin contraseñas."
+  },
+  {
+    "id": "logger",
+    "category": "sistema",
+    "level": "intermedio",
+    "clues": [
+      "Escribe un mensaje tuyo en el registro del sistema.",
+      "Con -t le ponés una etiqueta y con -p la prioridad, como user.warning; después lo leés con journalctl.",
+      "Su nombre es «el que registra» en inglés."
+    ],
+    "summary": "Escribe mensajes en el registro del sistema.",
+    "explanation": "logger manda un mensaje al registro del sistema, el mismo donde escriben los servicios. Con él, un script tuyo deja constancia de qué hizo y cuándo sin inventar su propio archivo: la fecha, la rotación y los filtros vienen resueltos. En sistemas con systemd lo leés con journalctl -t y la etiqueta.",
+    "examples": [
+      {
+        "cmd": "logger -t respaldo \"Respaldo terminado\"",
+        "desc": "Deja una entrada con la etiqueta respaldo."
+      },
+      {
+        "cmd": "logger -t respaldo -p user.err \"Falló la copia\"",
+        "desc": "La marca como error, para encontrarla con journalctl -p err."
+      },
+      {
+        "cmd": "df -h / | logger -t disco",
+        "desc": "Guarda la salida de otro comando, una entrada por línea."
+      }
+    ],
+    "security": "Cualquier usuario puede escribir en el registro con la etiqueta que quiera, incluida la de otro programa, así que un mensaje no prueba quién lo mandó: mirá con journalctl -o verbose los campos que empiezan con guion bajo, como _UID, que los pone el sistema."
+  },
+  {
+    "id": "cosign",
+    "category": "contenedores",
+    "level": "avanzado",
+    "clues": [
+      "Firma imágenes de contenedores y comprueba quién las firmó.",
+      "Puede trabajar sin claves guardadas: usa tu identidad, recibe un certificado que dura minutos y anota la firma en un registro público.",
+      "Es parte de Sigstore, y su nombre significa «firmar junto con otro» en inglés."
+    ],
+    "summary": "Firma y verifica imágenes de contenedores.",
+    "explanation": "cosign firma imágenes y otros artefactos, y guarda la firma en el mismo registro que la imagen. En su modo sin claves te identificás con una cuenta, o con el pipeline de CI, y recibe un certificado de vida corta que queda anotado en Rekor, un registro público. Al verificar, lo que importa es de quién es la firma: por eso hay que decirle qué identidad esperás.",
+    "examples": [
+      {
+        "cmd": "cosign generate-key-pair",
+        "desc": "Crea una clave privada con contraseña y su clave pública."
+      },
+      {
+        "cmd": "cosign sign --key cosign.key \"$IMAGEN\"",
+        "desc": "Firma una imagen; en la variable poné el nombre con su digest y no solo la etiqueta."
+      },
+      {
+        "cmd": "cosign verify --key cosign.pub \"$IMAGEN\"",
+        "desc": "Comprueba que esa imagen esté firmada con la clave que corresponde."
+      }
+    ],
+    "security": "Firmá y verificá por digest y no por etiqueta, porque una etiqueta se puede mover a otra imagen; y tené presente que una firma válida dice quién firmó, no que el contenido sea seguro."
   }
 ]

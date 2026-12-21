@@ -118,6 +118,7 @@ ddrescue
 debsums
 debugfs
 delgroup
+delta
 deluser
 delv
 deno
@@ -256,6 +257,7 @@ iotop
 ipcalc
 ipcrm
 ipcs
+iperf3
 ipset
 iptables
 irqtop
